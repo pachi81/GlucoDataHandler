@@ -31,6 +31,7 @@ import de.michelinside.glucodatahandler.common.notifier.NotifySource
 import de.michelinside.glucodatahandler.common.utils.BitmapUtils
 import de.michelinside.glucodatahandler.common.utils.Utils
 import android.text.Spanned
+import androidx.core.graphics.ColorUtils
 import de.michelinside.glucodatahandler.common.GlucoDataService
 import de.michelinside.glucodatahandler.common.chart.ChartBitmapHandler
 
@@ -50,6 +51,8 @@ abstract class WallpaperBase(protected val context: Context, protected val LOG_I
     protected lateinit var sharedPref: SharedPreferences
     private var curWallpaper: Bitmap? = null
     private var oldWallpaper: Bitmap? = null
+
+    protected val FULL_BRIGHTNESS: Int = 10
 
     protected val active: Boolean get() {
         return enabled && !paused
@@ -276,7 +279,7 @@ abstract class WallpaperBase(protected val context: Context, protected val LOG_I
     }
 
     @SuppressLint("SetTextI18n")
-    protected fun createWallpaperView(color: Int? = null, backgroundColor: Int = Color.TRANSPARENT): Bitmap? {
+    protected fun createWallpaperView(color: Int? = null, backgroundColor: Int = Color.TRANSPARENT, brightnessLevel: Int = FULL_BRIGHTNESS): Bitmap? {
         try {
             Log.d(LOG_ID, "Create wallpaper view for size $size and style $style")
             //getting the widget layout from xml using layout inflater
@@ -351,41 +354,28 @@ abstract class WallpaperBase(protected val context: Context, protected val LOG_I
             }
 
             txtBgValue.text = ReceiveData.getGlucoseAsString()
-            txtBgValue.setTextColor(ReceiveData.getGlucoseColor())
             if (ReceiveData.isObsoleteShort() && !ReceiveData.isObsoleteLong()) {
                 txtBgValue.paintFlags = Paint.STRIKE_THRU_TEXT_FLAG
             } else {
                 txtBgValue.paintFlags = 0
             }
             val imageSize = if(size == 1) 40 else if(size <= 5) 50 else if( size < 15) 100 else 200
-            viewIcon.setImageIcon(BitmapUtils.getRateAsIcon(LOG_ID+"_trend", width = imageSize, height = imageSize))
+            viewIcon.setImageIcon(BitmapUtils.getRateAsIcon(LOG_ID+"_trend", color=color, width = imageSize, height = imageSize))
 
-            if(color == null) {
-                txtTime.text =  "🕒 ${ReceiveData.getElapsedTimeMinuteAsString(context)}"
-                if(graphImage != null)
-                    txtDelta.text = "Δ  ${ReceiveData.getDeltaAsString()}"
-                else
-                    txtDelta.text = " Δ ${ReceiveData.getDeltaAsString()}"
-                if(ReceiveData.iob.isNaN())
-                    txtIob.visibility = GONE
-                else
-                    txtIob.text = "💉 ${ReceiveData.getIobAsString()}"
-                if(ReceiveData.cob.isNaN())
-                    txtCob.visibility = GONE
-                else
-                    txtCob.text = "🍔 ${ReceiveData.getCobAsString()}"
-            } else {
-                txtDelta.text = buildImageString(context, R.drawable.icon_delta, "Δ", "   ${ReceiveData.getDeltaAsString()}", color)
-                txtTime.text = buildImageString(context, R.drawable.icon_clock, "🕒", "   ${ReceiveData.getElapsedTimeMinuteAsString(context)}", color)
-                if(ReceiveData.iob.isNaN())
-                    txtIob.visibility = GONE
-                else
-                    txtIob.text = buildImageString(context, R.drawable.icon_injection, "💉", " ${ReceiveData.getIobAsString()}", color)
-                if(ReceiveData.cob.isNaN())
-                    txtCob.visibility = GONE
-                else
-                    txtCob.text = buildImageString(context, R.drawable.icon_burger, "🍔", " ${ReceiveData.getCobAsString()}", color)
-            }
+            txtTime.text =  "🕒 ${ReceiveData.getElapsedTimeMinuteAsString(context)}"
+            if(graphImage != null)
+                txtDelta.text = "Δ  ${ReceiveData.getDeltaAsString()}"
+            else
+                txtDelta.text = " Δ ${ReceiveData.getDeltaAsString()}"
+            if(ReceiveData.iob.isNaN())
+                txtIob.visibility = GONE
+            else
+                txtIob.text = "💉 ${ReceiveData.getIobAsString()}"
+            if(ReceiveData.cob.isNaN())
+                txtCob.visibility = GONE
+            else
+                txtCob.text = "🍔 ${ReceiveData.getCobAsString()}"
+
             val usedSize = if(graphImage != null && (txtIob.visibility == VISIBLE || txtCob.visibility == VISIBLE)) size/2 else size
             val textUsedSize = if(graphImage != null && (txtIob.visibility == VISIBLE || txtCob.visibility == VISIBLE)) size*3/4 else size
 
@@ -423,10 +413,15 @@ abstract class WallpaperBase(protected val context: Context, protected val LOG_I
             Log.d(LOG_ID, "Mesasured width ${lockscreenView.measuredWidth} and height ${lockscreenView.measuredHeight}")
 
 
-            color?.let { col ->
-                txtBgValue.setTextColor(col)
-                viewIcon.setColorFilter(col)
-                graphImage?.setColorFilter(col)
+            if(color != null) {
+                txtBgValue.setTextColor(color)
+                graphImage?.setColorFilter(color)
+                txtDelta.setTextColor(color)
+                txtTime.setTextColor(color)
+                txtIob.setTextColor(color)
+                txtCob.setTextColor(color)
+            } else {
+                txtBgValue.setTextColor(ReceiveData.getGlucoseColor())
             }
 
             if(curWallpaper == null || curWallpaper!!.width != lockscreenView.width || curWallpaper!!.height != lockscreenView.height) {
@@ -440,6 +435,13 @@ abstract class WallpaperBase(protected val context: Context, protected val LOG_I
             }
             val canvas = Canvas(curWallpaper!!)
             lockscreenView.draw(canvas)
+
+            if(brightnessLevel < FULL_BRIGHTNESS) {
+                val dimAlpha = levelToDimAlpha(brightnessLevel)
+                if (dimAlpha > 0) {
+                    canvas.drawColor(Color.argb(dimAlpha, 0, 0, 0))
+                }
+            }
             return curWallpaper
         } catch (exc: Exception) {
             Log.e(LOG_ID, "createWallpaperView exception: " + exc.message.toString())
@@ -447,21 +449,19 @@ abstract class WallpaperBase(protected val context: Context, protected val LOG_I
         return null
     }
 
-    private fun buildImageString(context: Context, res: Int, emoji: String, text: String, colour: Int? = null): SpannableStringBuilder {
-        val spannable = SpannableStringBuilder("")
-        if (colour == null) {
-            spannable.append(emoji + text)
-        }
-        else {
-            spannable.append(" $text")
-            val drawable: Drawable? = ContextCompat.getDrawable(context, res)
-            if (drawable != null) {
-                DrawableCompat.setTint(drawable, colour)
-                drawable.setBounds(0, 0, drawable.intrinsicWidth, drawable.intrinsicHeight)
-                spannable.setSpan(ImageSpan(drawable, ImageSpan.ALIGN_BASELINE), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                spannable.setSpan(ForegroundColorSpan(colour), 1, spannable.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-        }
-        return spannable
+    private fun levelToScale(level: Int): Float {
+        val clampedLevel = level.coerceIn(1, 10)
+        if (clampedLevel >= 10) return 1f
+        val dimFraction = (10 - clampedLevel) * 0.1f
+        return (1f - dimFraction * 0.75f).coerceIn(0.15f, 1f)
+    }
+
+    private fun levelToDimAlpha(level: Int): Int {
+        val clampedLevel = level.coerceIn(1, 10)
+        if (clampedLevel >= 10) return 0
+        // Stufe 2 -> ~0.60, Stufe 1 -> ~0.675 (als 0..255 für Schwarz-Overlay)
+        val dimFraction = (10 - clampedLevel) * 0.1f
+        val overlayFraction = (dimFraction * 0.75f).coerceIn(0f, 0.85f)
+        return (overlayFraction * 255).toInt()
     }
 }
