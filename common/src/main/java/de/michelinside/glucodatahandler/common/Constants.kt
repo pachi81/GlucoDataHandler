@@ -265,6 +265,7 @@ object Constants {
     const val SHARED_PREF_AOD_WP_STYLE = "aod_style"
     const val SHARED_PREF_AOD_WP_SIZE = "aod_size"
     const val SHARED_PREF_AOD_WP_COLOURED = "aod_coloured"
+    const val SHARED_PREF_AOD_WP_BRIGHTNESS = "aod_brightness"
     const val AOD_COLOUR = Color.LTGRAY
 
     // screensaver

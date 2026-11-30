@@ -88,7 +88,7 @@
                 app:showSeekBarValue="true"
                 app:seekBarIncrement="1"
                 app:min="1"
-                android:max="20"
+                android:max="30"
                 android:key="aod_size"
                 android:summary="@string/pref_aod_size_summary"
                 android:title="@string/pref_floating_widget_size"
@@ -121,6 +121,17 @@
                 android:key="aod_coloured"
                 android:summary="@string/pref_aod_coloured_summary"
                 android:title="@string/pref_aod_coloured"
+                app:iconSpaceReserved="false" />
+            <androidx.preference.SeekBarPreference
+                android:defaultValue="10"
+                app:showSeekBarValue="true"
+                app:seekBarIncrement="1"
+                app:min="1"
+                android:max="10"
+                android:key="aod_brightness"
+                android:summary="@string/pref_brightness_summary"
+                android:title="@string/pref_brightness"
+                android:icon="@drawable/icon_resize"
                 app:iconSpaceReserved="false" />
         </PreferenceCategory>
 </PreferenceScreen>
