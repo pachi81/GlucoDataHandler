@@ -28,7 +28,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import java.net.ServerSocket
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -77,11 +76,6 @@ object XDripServer : SharedPreferences.OnSharedPreferenceChangeListener {
     }
 
     private fun startServer(): Boolean {
-        if (!isPortOpen()) {
-            InternalNotifier.notifyAsync(GlucoDataService.context!!, NotifySource.UPDATE_MAIN, null)
-            return false
-        }
-
         return start()
     }
 
@@ -120,23 +114,6 @@ object XDripServer : SharedPreferences.OnSharedPreferenceChangeListener {
         InternalNotifier.notifyAsync(GlucoDataService.context!!, NotifySource.UPDATE_MAIN, null)
     }
 
-
-    private fun isPortOpen(port: Int = Port): Boolean {
-        try {
-            ServerSocket(port).use {
-                Log.i(LOG_ID, "Port ${port} open.")
-                return true
-            }
-        } catch (e: java.net.BindException) {
-            Log.i(LOG_ID, "Port ${port} in use: ${e.message}")
-            lastError = GlucoDataService.context!!.resources.getString(R.string.error_port_in_use)
-        } catch (e: Exception) {
-            Log.e(LOG_ID, "Failed to check port ${port}: ${e.message}")
-            lastError = GlucoDataService.context!!.resources.getString(R.string.source_state_error) + ": ${e.message}"
-        }
-
-        return false
-    }
 
     fun isServerRunning(): Boolean {
         return server != null
@@ -226,7 +203,11 @@ object XDripServer : SharedPreferences.OnSharedPreferenceChangeListener {
 
     fun stopServer(onStopped: (() -> Unit)? = null) {
         CoroutineScope(Dispatchers.IO).launch {
-            server?.stop(1000, 1000, TimeUnit.MILLISECONDS)
+            try {
+                server?.stop(1000, 1000, TimeUnit.MILLISECONDS)
+            } catch (e: Exception) {
+                Log.e(LOG_ID, "Error stopping server: ${e.message}")
+            }
             withContext(Dispatchers.Main) {
                 InternalNotifier.notifyAsync(GlucoDataService.context!!, NotifySource.UPDATE_MAIN, null)
                 onStopped?.invoke()
@@ -388,24 +369,18 @@ object XDripServer : SharedPreferences.OnSharedPreferenceChangeListener {
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
         Log.v(LOG_ID, "onSharedPreferenceChanged called for key $key")
 
+        val prevEnabled = enabled
+        val prevOpenServer = openServer
+
         if( key == null || key == Constants.SHARED_PREF_XDRIP_SERVER) {
-            if(enabled != sharedPreferences.getBoolean(Constants.SHARED_PREF_XDRIP_SERVER, false)) {
-                enabled = sharedPreferences.getBoolean(Constants.SHARED_PREF_XDRIP_SERVER, false)
+            enabled = sharedPreferences.getBoolean(Constants.SHARED_PREF_XDRIP_SERVER, false)
+            if(enabled != prevEnabled)
                 Log.i(LOG_ID, "Server enabled: ${enabled}")
-                if (enabled)
-                    startServer()
-                else
-                    stopServer()
-            }
         }
         if( key == null || key == Constants.SHARED_PREF_XDRIP_OPEN_SERVER) {
-            if(openServer != sharedPreferences.getBoolean(Constants.SHARED_PREF_XDRIP_OPEN_SERVER, false)) {
-                openServer = sharedPreferences.getBoolean(Constants.SHARED_PREF_XDRIP_OPEN_SERVER, false)
+            openServer = sharedPreferences.getBoolean(Constants.SHARED_PREF_XDRIP_OPEN_SERVER, false)
+            if(openServer != prevOpenServer)
                 Log.i(LOG_ID, "Using open server: ${openServer}")
-                if(enabled) {
-                    restartServer()
-                }
-            }
         }
         if(key == null || key == Constants.SHARED_PREF_XDRIP_SERVER_REDUCE_DATA) {
             if(reducedData != sharedPreferences.getBoolean(Constants.SHARED_PREF_XDRIP_SERVER_REDUCE_DATA, true)) {
@@ -422,6 +397,15 @@ object XDripServer : SharedPreferences.OnSharedPreferenceChangeListener {
         if(key == null || key == Constants.SHARED_PREF_XDRIP_SERVER_API_SECRET) {
             apiSecret = Utils.encryptSHA1(sharedPreferences.getString(Constants.SHARED_PREF_XDRIP_SERVER_API_SECRET, ""))
             Log.i(LOG_ID, "API Secret has changed (set: ${!apiSecret.isEmpty()})")
+        }
+
+        // Handle server lifecycle after all preferences are read
+        if (key == null || key == Constants.SHARED_PREF_XDRIP_SERVER || key == Constants.SHARED_PREF_XDRIP_OPEN_SERVER) {
+            when {
+                !enabled && prevEnabled -> stopServer()
+                enabled && !prevEnabled -> startServer()
+                enabled && openServer != prevOpenServer -> restartServer()
+            }
         }
     }
 }
