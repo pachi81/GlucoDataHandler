@@ -116,12 +116,6 @@
                 android:title="@string/pref_lockscreen_x_pos"
                 android:summary="@string/pref_lockscreen_x_pos_summary"
                 app:iconSpaceReserved="false" />
-            <androidx.preference.SwitchPreferenceCompat
-                android:defaultValue="false"
-                android:key="aod_coloured"
-                android:summary="@string/pref_aod_coloured_summary"
-                android:title="@string/pref_aod_coloured"
-                app:iconSpaceReserved="false" />
             <androidx.preference.SeekBarPreference
                 android:defaultValue="10"
                 app:showSeekBarValue="true"
@@ -131,7 +125,13 @@
                 android:key="aod_brightness"
                 android:summary="@string/pref_brightness_summary"
                 android:title="@string/pref_brightness"
-                android:icon="@drawable/icon_resize"
+                android:icon="@drawable/icon_brightness"
+                app:iconSpaceReserved="false" />
+            <androidx.preference.SwitchPreferenceCompat
+                android:defaultValue="false"
+                android:key="aod_coloured"
+                android:summary="@string/pref_aod_coloured_summary"
+                android:title="@string/pref_aod_coloured"
                 app:iconSpaceReserved="false" />
         </PreferenceCategory>
 </PreferenceScreen>
