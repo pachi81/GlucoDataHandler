@@ -1104,4 +1104,6 @@ Ezeket az engedélyeket bármikor kezelheti a Health Connect alkalmazás beáll�
     <string name="tts_range_format">%s és %s között</string>
     <string name="tts_more_than">több mint %s</string>
     <string name="tts_time_in_range">Céltartományban töltött idő</string>
+    <string name="pref_brightness">Fényerő</string>
+    <string name="pref_brightness_summary">A widget fényerejének beállítása 1 (sötét) és 10 (normál/világos) között.</string>
 </resources>

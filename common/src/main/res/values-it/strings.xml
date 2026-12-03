@@ -1031,4 +1031,6 @@ Puoi gestire queste autorizzazioni in qualsiasi momento nelle impostazioni dell\
     <string name="tts_range_format">da %s a %s</string>
     <string name="tts_more_than">più di %s</string>
     <string name="tts_time_in_range">Tempo nell\'intervallo</string>
+    <string name="pref_brightness">Luminosità</string>
+    <string name="pref_brightness_summary">Imposta la luminosità del widget da 1 (scuro) a 10 (normale/luminoso).</string>
 </resources>

@@ -1032,4 +1032,6 @@ GlucoDataHandler 只会将血糖数据写入健康连接，除非您明确授予
     <string name="tts_range_format">从 %s 到 %s</string>
     <string name="tts_more_than">大于 %s</string>
     <string name="tts_time_in_range">目标范围内时间</string>
+    <string name="pref_brightness">亮度</string>
+    <string name="pref_brightness_summary">设置小工具亮度，从 1（暗）到 10（正常/亮）。</string>
 </resources>

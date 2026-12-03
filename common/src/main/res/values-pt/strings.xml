@@ -1035,4 +1035,6 @@ Pode gerir estas permissões a qualquer momento nas definições da aplicação 
     <string name="tts_range_format">de %s a %s</string>
     <string name="tts_more_than">mais de %s</string>
     <string name="tts_time_in_range">Tempo no alvo</string>
+    <string name="pref_brightness">Brilho</string>
+    <string name="pref_brightness_summary">Defina o brilho do widget de 1 (escuro) a 10 (normal/brilhante).</string>
 </resources>

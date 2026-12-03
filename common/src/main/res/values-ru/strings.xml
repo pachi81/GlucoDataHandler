@@ -1056,4 +1056,6 @@ GlucoDataHandler только записывает данные об уровн�
     <string name="tts_range_format">от %s до %s</string>
     <string name="tts_more_than">более чем %s</string>
     <string name="tts_time_in_range">Время в целевом диапазоне</string>
+    <string name="pref_brightness">Яркость</string>
+    <string name="pref_brightness_summary">Установите яркость виджета от 1 (темный) до 10 (нормальный/яркий).</string>
 </resources>
