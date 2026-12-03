@@ -1043,4 +1043,6 @@ U kunt deze toestemmingen op elk moment beheren in de instellingen van de Health
     <string name="tts_range_format">van %s tot %s</string>
     <string name="tts_more_than">meer dan %s</string>
     <string name="tts_time_in_range">Tijd binnen bereik</string>
+    <string name="pref_brightness">Helderheid</string>
+    <string name="pref_brightness_summary">Stel de helderheid van de widget in van 1 (donker) tot 10 (normaal/helder).</string>
 </resources>

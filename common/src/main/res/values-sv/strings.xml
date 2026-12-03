@@ -1034,4 +1034,6 @@ Du kan hantera dessa behörigheter när som helst i Health Connect-appens instä
     <string name="tts_range_format">från %s till %s</string>
     <string name="tts_more_than">mer än %s</string>
     <string name="tts_time_in_range">Tid i målområde</string>
+    <string name="pref_brightness">Ljusstyrka</string>
+    <string name="pref_brightness_summary">Ställ in widgetens ljusstyrka från 1 (mörk) till 10 (normal/ljus).</string>
 </resources>

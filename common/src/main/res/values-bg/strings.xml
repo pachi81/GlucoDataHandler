@@ -1049,4 +1049,6 @@ GlucoDataHandler само записва данни за кръвната зах
     <string name="tts_range_format">от %s до %s</string>
     <string name="tts_more_than">повече от %s</string>
     <string name="tts_time_in_range">Време в целевия обхват</string>
+    <string name="pref_brightness">Яркост</string>
+    <string name="pref_brightness_summary">Задаване на яркостта на джаджата от 1 (тъмно) до 10 (нормално/ярко).</string>
 </resources>

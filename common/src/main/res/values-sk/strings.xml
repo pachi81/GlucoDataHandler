@@ -1044,4 +1044,6 @@ Tieto povolenia môžete kedykoľvek spravovať v nastaveniach aplikácie Health
     <string name="tts_range_format">od %s do %s</string>
     <string name="tts_more_than">viac ako %s</string>
     <string name="tts_time_in_range">Čas v cieľovom rozsahu</string>
+    <string name="pref_brightness">Jas</string>
+    <string name="pref_brightness_summary">Nastavte jas widgetu od 1 (tmavý) do 10 (normálny/jasný).</string>
 </resources>

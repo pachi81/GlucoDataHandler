@@ -1026,4 +1026,6 @@ GlucoDataHandlerは、Health Connectに血糖データのみを書き込み、�
     <string name="tts_range_format">%s から %s</string>
     <string name="tts_more_than">%s 超</string>
     <string name="tts_time_in_range">目標範囲内時間</string>
+    <string name="pref_brightness">明るさ</string>
+    <string name="pref_brightness_summary">ウィジェットの明るさを 1（暗い）から 10（通常/明るい）に設定します。</string>
 </resources>

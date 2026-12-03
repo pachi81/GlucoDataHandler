@@ -1046,4 +1046,6 @@
     <string name="tts_range_format">od %s do %s</string>
     <string name="tts_more_than">więcej niż %s</string>
     <string name="tts_time_in_range">Czas w zakresie</string>
+    <string name="pref_brightness">Jasność</string>
+    <string name="pref_brightness_summary">Ustaw jasność widgetu od 1 (ciemny) do 10 (normalny/jasny).</string>
 </resources>

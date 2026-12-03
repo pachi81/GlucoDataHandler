@@ -1039,4 +1039,6 @@ Puedes gestionar estos permisos en cualquier momento en la configuración de la 
     <string name="tts_range_format">de %s a %s</string>
     <string name="tts_more_than">más de %s</string>
     <string name="tts_time_in_range">Tiempo en rango</string>
+    <string name="pref_brightness">Brillo</string>
+    <string name="pref_brightness_summary">Ajusta el brillo del widget de 1 (oscuro) a 10 (normal/brillante).</string>
 </resources>
