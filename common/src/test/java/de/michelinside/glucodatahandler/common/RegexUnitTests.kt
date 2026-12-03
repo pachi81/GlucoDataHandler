@@ -11,9 +11,9 @@ import org.junit.Before
 import org.junit.Test
 
 class RegexUnitTests {
-    private fun getFloatFromRegex(regexVal: String, input: String): Float? {
+    private fun getFloatFromRegex(regexVal: String, input: String, valueAtStart: Boolean = false): Float? {
         val regex = regexVal.toRegex(RegexOption.IGNORE_CASE)
-        return Utils.parseRegexGroupValues(input, regex)?.get(1)?.toFloatOrNull()
+        return Utils.parseRegexGroupValues(input, regex, valueAtStart)?.get(1)?.toFloatOrNull()
     }
 
     private fun testRegexValues(regexVal: String, validValues: Map<String, Float>, invalidValues: List<String>) {
@@ -259,6 +259,32 @@ class RegexUnitTests {
                 getFloatFromRegex(iobRegex, value)
             )
         }
+    }
+
+    @Test
+    fun testValueAtStart() {
+        val regex = NotificationReceiver.defaultGlucoseRegex.toRegex(RegexOption.IGNORE_CASE)
+        val validValue = "50 mg/dl"
+        val invalidValue = "Unter 50 mg/dl"
+
+        Assert.assertNotNull(Utils.parseRegexGroupValues(validValue, regex, valueAtStart = true))
+        Assert.assertNull(Utils.parseRegexGroupValues(invalidValue, regex, valueAtStart = true))
+        Assert.assertNotNull(Utils.parseRegexGroupValues(invalidValue, regex, valueAtStart = false))
+
+        Assert.assertEquals(
+            "Value '$validValue' with regex '${NotificationReceiver.defaultGlucoseRegex}'",
+            50f,
+            getFloatFromRegex(NotificationReceiver.defaultGlucoseRegex, validValue, valueAtStart = true)
+        )
+        Assert.assertNull(
+            "Value '$invalidValue' with regex '${NotificationReceiver.defaultGlucoseRegex}'",
+            getFloatFromRegex(NotificationReceiver.defaultGlucoseRegex, invalidValue, valueAtStart = true)
+        )
+        Assert.assertEquals(
+            "Value '$invalidValue' with regex '${NotificationReceiver.defaultGlucoseRegex}'",
+            50f,
+            getFloatFromRegex(NotificationReceiver.defaultGlucoseRegex, invalidValue, valueAtStart = false)
+        )
     }
 
 }

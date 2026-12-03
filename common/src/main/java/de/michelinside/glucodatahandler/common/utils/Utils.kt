@@ -721,8 +721,11 @@ object Utils {
         }
     }
 
-    fun parseRegexGroupValues(valueToParse: String, regex: Regex): List<String>? {
-        return regex.find(valueToParse.replace(",", ".").trim().lowercase())?.groupValues
+    fun parseRegexGroupValues(valueToParse: String, regex: Regex, valueAtStart: Boolean = false): List<String>? {
+        val matchResult = regex.find(valueToParse.replace(",", ".").trim().lowercase())
+        if (valueAtStart && matchResult?.range?.first != 0)
+            return null
+        return matchResult?.groupValues
     }
 
     fun replaceSensitiveData(body: String?, sensitivData: MutableSet<String>): String {
