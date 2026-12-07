@@ -16,7 +16,6 @@ import de.michelinside.glucodatahandler.common.notifier.InternalNotifier
 import de.michelinside.glucodatahandler.common.notifier.NotifierInterface
 import de.michelinside.glucodatahandler.common.notifier.NotifySource
 import de.michelinside.glucodatahandler.common.utils.BitmapUtils
-import de.michelinside.glucodatahandler.common.utils.GlucoDataUtils
 import de.michelinside.glucodatahandler.common.utils.Log
 import de.michelinside.glucodatahandler.common.utils.PackageUtils
 import de.michelinside.glucodatahandler.common.R as CR
@@ -97,10 +96,10 @@ object LiveUpdateNotification: NotifierInterface, SharedPreferences.OnSharedPref
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
     private fun buildNotification(context: Context): Notification {
         val glucose = ReceiveData.getGlucoseAsString()
-        val trend = if (ReceiveData.isObsoleteShort()) "" else GlucoDataUtils.getRateSymbol(ReceiveData.rate).toString()
+        // trend only as the small icon bitmap: text arrows don't match GDH's fine-grained trend rotation
         val builder = Notification.Builder(context, ChannelType.MOBILE_LIVE_UPDATE.channelId)
             .setSmallIcon(BitmapUtils.getRateAsIcon("live_update_trend", color = Color.WHITE))
-            .setContentTitle("$glucose ${ReceiveData.getUnit()} $trend".trim())
+            .setContentTitle("$glucose ${ReceiveData.getUnit()}")
             .setContentText(getDetails())
             .setContentIntent(PackageUtils.getTapActionIntent(context, context.packageName, NOTIFICATION_ID))
             .setOngoing(true)
@@ -116,7 +115,7 @@ object LiveUpdateNotification: NotifierInterface, SharedPreferences.OnSharedPref
             builder.setRequestPromotedOngoing(true)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN)
-            builder.setStyle(getMetricStyle(context, glucose, trend))
+            builder.setStyle(getMetricStyle(context, glucose))
         return builder.build()
     }
 
@@ -131,12 +130,12 @@ object LiveUpdateNotification: NotifierInterface, SharedPreferences.OnSharedPref
     }
 
     @RequiresApi(Build.VERSION_CODES.CINNAMON_BUN)
-    private fun getMetricStyle(context: Context, glucose: String, trend: String): Notification.MetricStyle {
-        // value column is narrow: keep only the number there, unit and trend go into the label
+    private fun getMetricStyle(context: Context, glucose: String): Notification.MetricStyle {
+        // value column is narrow: keep only the number there, the unit goes into the label
         val style = Notification.MetricStyle()
             .addMetric(Notification.Metric(
                 Notification.Metric.FixedText(glucose),
-                "${ReceiveData.getUnit()} $trend".trim()))
+                ReceiveData.getUnit()))
             .addMetric(Notification.Metric(
                 Notification.Metric.FixedText(ReceiveData.getDeltaAsString()),
                 context.getString(CR.string.info_label_delta)))
