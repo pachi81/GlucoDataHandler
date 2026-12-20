@@ -70,6 +70,7 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
         )
 
         const val defaultGlucoseRegex = """(?:^|\s)(\d+(\.\d)?)(?=\s|\p{S}|$)"""
+        const val minimedGlucoseRegex = """^[\p{S}\s]*(\d+(\.\d)?)(?=\s|\p{S}|$)"""
         const val defaultIobRegex = """(\d*\.?\d+)\s?([a-fh-z]\b|ie$)"""
         const val minimedIobRegex = """(\d*\.?\d+)\s?[^\d\s]$"""
         const val defaultCobRegex = """(\d+)\s?g\b"""
@@ -164,8 +165,15 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
         return toRegex(defaultIobRegex)
     }
 
-    private val glucoseRegex: Regex get() {
-        return getRegex(Constants.SHARED_PREF_SOURCE_NOTIFICATION_READER_APP_REGEX, defaultGlucoseRegex)
+    fun getGlucoseRegex(packageName: String): Regex {
+        val sharedPref = applicationContext.getSharedPreferences(Constants.SHARED_PREF_TAG, MODE_PRIVATE)
+        val regexString = sharedPref.getString(Constants.SHARED_PREF_SOURCE_NOTIFICATION_READER_APP_REGEX, "")
+        if(!regexString.isNullOrEmpty())
+            return toRegex(regexString)
+        if(packageName.lowercase().startsWith("com.medtronic.")) { // MiniMed
+            return toRegex(minimedGlucoseRegex)
+        }
+        return toRegex(defaultGlucoseRegex)
     }
 
     private val iobRegex: Regex get() {
@@ -585,7 +593,7 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
 
     private fun parseValue(sbn: StatusBarNotification, setError: Boolean = true): Boolean {
         try {
-            val regex = glucoseRegex
+            val regex = getGlucoseRegex(sbn.packageName)
             Log.i(LOG_ID, "using regex $regex")
             val value = parseValueFromNotification(sbn, false, regex)
             if(!value.isNaN()) {
@@ -600,7 +608,7 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
                     SourceStateData.setError(DataSource.NOTIFICATION, applicationContext.resources.getString(R.string.missing_data))
                 }
             } else {
-                Log.w(LOG_ID, "No valid value found in notification:\n${parsedTextViews.distinct()}")
+                Log.w(LOG_ID, "No valid value found in notification (channel=${sbn.notification.channelId}):\n${parsedTextViews.distinct()}")
             }
         } catch (e: Exception) {
             Log.e(LOG_ID, "Exception in parseValue: " + e.message + "\n" + e.stackTraceToString())
@@ -854,7 +862,7 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
     }
 
     private fun handleGlucoseValue(glucoseValue: Float, rate: Float, sbn: StatusBarNotification) {
-        Log.i(LOG_ID, "Extracted glucose value: $glucoseValue and rate $rate from time: ${Utils.getUiTimeStamp(sbn.postTime)} - outOfSync: $isOutOfSync")
+        Log.i(LOG_ID, "Extracted glucose value: $glucoseValue and rate $rate from time: ${Utils.getUiTimeStamp(sbn.postTime)} - outOfSync: $isOutOfSync (channel=${sbn.notification.channelId})")
         if(updateOnlyChangedValue && glucoseValue == lastValue) {
             Log.i(LOG_ID, "Ignoring value notification with same value: $glucoseValue")
         } else if (validGlucoseValue(glucoseValue)) {
