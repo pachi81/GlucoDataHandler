@@ -335,12 +335,6 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
         return sharedPref.getBoolean(Constants.SHARED_PREF_SOURCE_NOTIFICATION_READER_VALUE_WITH_UNIT, false)
     }
 
-    private fun hasValueAtStart(packageName: String): Boolean {
-        if(packageName.lowercase().startsWith("com.medtronic."))  // MiniMed shows the value at start of notification
-            return true
-        return false
-    }
-
 
     // returns true, if there are several IOB notifications
     private fun hasIrregularIobNotification(packageName: String): Boolean {
@@ -606,7 +600,7 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
                     SourceStateData.setError(DataSource.NOTIFICATION, applicationContext.resources.getString(R.string.missing_data))
                 }
             } else {
-                Log.w(LOG_ID, "No valid value found in notification (channel=${sbn.notification.channelId}):\n${parsedTextViews.distinct()}")
+                Log.w(LOG_ID, "No valid value found in notification:\n${parsedTextViews.distinct()}")
             }
         } catch (e: Exception) {
             Log.e(LOG_ID, "Exception in parseValue: " + e.message + "\n" + e.stackTraceToString())
@@ -659,9 +653,9 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
         return false
     }
 
-    private fun parseString(value: String?, regex: Regex, isIobCob: Boolean, needsUnit: Boolean, valueAtStart: Boolean = false): Float? {
+    private fun parseString(value: String?, regex: Regex, isIobCob: Boolean, needsUnit: Boolean): Float? {
         try {
-            Log.d(LOG_ID, "Parsing string '$value' with regex '$regex' (isIobCob: $isIobCob - needsUnit: $needsUnit - valueAtStart: $valueAtStart)")
+            Log.d(LOG_ID, "Parsing string '$value' with regex '$regex' (isIobCob: $isIobCob - needsUnit: $needsUnit)")
             if(!value.isNullOrEmpty()) {
                 if(needsUnit) {
                     if(!isIobCob && !hasUnit(value)) {
@@ -672,7 +666,7 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
                         return null
                     }
                 }
-                Utils.parseRegexGroupValues(value, regex, valueAtStart)?.get(1)?.toFloatOrNull()?.let {
+                Utils.parseRegexGroupValues(value, regex)?.get(1)?.toFloatOrNull()?.let {
                     if(!isIobCob && !needsUnit) {
                         // check value not being an IOB or COB value
                         if(Utils.parseRegexGroupValues(value, iobRegex) != null) {
@@ -714,8 +708,7 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
         Log.i(LOG_ID, "extracted title `$title` and text `$text` check for unit: $needsUnit")
 
         if(!title.isNullOrEmpty()) {
-            val valueAtStart = hasValueAtStart(sbn.packageName)
-            parseString(title, regex, isIobCob, needsUnit, valueAtStart)?.let {
+            parseString(title, regex, isIobCob, needsUnit)?.let {
                 return it
             }
             parsedTextViews.add(title)
@@ -861,7 +854,7 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
     }
 
     private fun handleGlucoseValue(glucoseValue: Float, rate: Float, sbn: StatusBarNotification) {
-        Log.i(LOG_ID, "Extracted glucose value: $glucoseValue and rate $rate from time: ${Utils.getUiTimeStamp(sbn.postTime)} - outOfSync: $isOutOfSync (channel=${sbn.notification.channelId})")
+        Log.i(LOG_ID, "Extracted glucose value: $glucoseValue and rate $rate from time: ${Utils.getUiTimeStamp(sbn.postTime)} - outOfSync: $isOutOfSync")
         if(updateOnlyChangedValue && glucoseValue == lastValue) {
             Log.i(LOG_ID, "Ignoring value notification with same value: $glucoseValue")
         } else if (validGlucoseValue(glucoseValue)) {
