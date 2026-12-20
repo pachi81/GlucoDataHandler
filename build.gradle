@@ -10,7 +10,7 @@ Properties properties = new Properties()
 properties.load(project.rootProject.file('local.properties').newDataInputStream())
 
 project.ext.set("versionCode", 217)
-project.ext.set("devVersion", 4)
+project.ext.set("devVersion", 6)
 project.ext.set("versionName", "2.5.1")
 project.ext.set("compileSdk", 37)
 project.ext.set("targetSdk", 36)  // IMPORTANT: while changing to SDK 37, the permission ACCESS_LOCAL_NETWORK is required for open local webserver!

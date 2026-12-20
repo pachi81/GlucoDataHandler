@@ -261,4 +261,23 @@ class RegexUnitTests {
         }
     }
 
+    @Test
+    fun testMinimedGlucoseRegex() {
+        val regex = NotificationReceiver.minimedGlucoseRegex
+        val validValues = mapOf(
+            "123" to 123F,
+            "123.4" to 123.4F,
+            "↑ 123" to 123F,
+            " 123 " to 123F,
+            "123 mg/dl" to 123F,
+            "↓ 8 mmol/l" to 8F
+        )
+
+        val invalidValues = listOf(
+            "Unter 50",
+            "abc",
+            "12bc"
+        )
+        testRegexValues(regex, validValues, invalidValues)
+    }
 }
