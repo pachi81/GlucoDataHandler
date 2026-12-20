@@ -174,7 +174,9 @@ class RegexUnitTests {
             "4,12 U" to 4.12F,
             "4.123 Ü" to 4.123F,
             "4.123 ä" to 4.123F,
-            "4 j" to 4F
+            "4 j" to 4F,
+            "Aktives Insulin 3,9 IE" to 3.9F,
+            "Aktives Insulin 4,7 I.E." to 4.7F
         )
 
         val invalidValues = listOf(
@@ -263,7 +265,7 @@ class RegexUnitTests {
 
     @Test
     fun testMinimedGlucoseRegex() {
-        val regex = NotificationReceiver.minimedGlucoseRegex
+        val regex = NotificationReceiver.minimedGoGlucoseRegex
         val validValues = mapOf(
             "123" to 123F,
             "123.4" to 123.4F,

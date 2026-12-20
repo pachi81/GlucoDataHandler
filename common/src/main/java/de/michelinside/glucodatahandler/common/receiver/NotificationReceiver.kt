@@ -70,9 +70,9 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
         )
 
         const val defaultGlucoseRegex = """(?:^|\s)(\d+(\.\d)?)(?=\s|\p{S}|$)"""
-        const val minimedGlucoseRegex = """^[\p{S}\s]*(\d+(\.\d)?)(?=\s|\p{S}|$)"""
+        const val minimedGoGlucoseRegex = """^[\p{S}\s]*(\d+(\.\d)?)(?=\s|\p{S}|$)"""
         const val defaultIobRegex = """(\d*\.?\d+)\s?([a-fh-z]\b|ie$)"""
-        const val minimedIobRegex = """(\d*\.?\d+)\s?[^\d\s]$"""
+        const val minimedIobRegex = """(\d*\.?\d+)\s?(ie|i\.e\.|[^\d\s])$"""
         const val defaultCobRegex = """(\d+)\s?g\b"""
 
         private var lastNotificationTime = 0L
@@ -170,8 +170,8 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
         val regexString = sharedPref.getString(Constants.SHARED_PREF_SOURCE_NOTIFICATION_READER_APP_REGEX, "")
         if(!regexString.isNullOrEmpty())
             return toRegex(regexString)
-        if(packageName.lowercase().startsWith("com.medtronic.")) { // MiniMed
-            return toRegex(minimedGlucoseRegex)
+        if(packageName.lowercase().startsWith("com.minimed.diabetes.smartmdi.")) { // MiniMed GO (not the same one as MiniMed Mobile from Medtronic
+            return toRegex(minimedGoGlucoseRegex)
         }
         return toRegex(defaultGlucoseRegex)
     }
