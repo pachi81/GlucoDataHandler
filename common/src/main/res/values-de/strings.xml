@@ -765,6 +765,7 @@
     <string name="pref_source_notification_info_summary">Um Werte aus Benachrichtigungen anderer Apps zu empfangen, ist eine Berechtigung für den Zugriff auf die Benachrichtigungen erforderlich!\nDie Benachrichtigung muss entweder den Zuckerwert oder IOB/COB als String enthalten.\nDa jede Benachrichtigung ein anderes Layout hat, funktioniert es möglicherweise nicht mit jeder App. Bei Problemen kontaktieren Sie mich bitte mit einem Screenshot der Benachrichtigung und den Logs.</string>
     <string name="sensor_age_label">Sensoralter</string>
     <string name="sensor_age_value">%1$dd %2$dh</string>
+    <string name="cannula_age_label">Kanülenalter</string>
     <string name="vibrate_pattern_shorty">Kurz</string>
 
     <string name="pref_cat_locksreen_aod">Sperrbildschirm und AOD</string>

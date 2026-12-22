@@ -767,6 +767,7 @@
     <string name="pref_source_notification_info_summary">Для получения значений из уведомлений других приложений требуется разрешение на доступ к уведомлениям!\nУведомление должно содержать значение глюкозы или IOB/COB в виде строки.\nПоскольку каждое уведомление имеет разный макет, оно может работать не со всеми приложениями. В случае проблем, пожалуйста, свяжитесь со мной, приложив скриншот уведомления и логи.</string>
     <string name="sensor_age_label">Отработал</string>
     <string name="sensor_age_value">%1$dд %2$dч</string>
+    <string name="cannula_age_label">Возраст канюли</string>
     <string name="vibrate_pattern_shorty">Короткий</string>
 
     <string name="pref_cat_locksreen_aod">Экран блокировки и AOD</string>

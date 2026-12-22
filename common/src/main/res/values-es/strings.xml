@@ -770,6 +770,7 @@
     <string name="pref_source_notification_info_summary">Para recibir valores de notificaciones de otras aplicaciones, ¡se necesita un permiso para acceder a las notificaciones!\nLa notificación debe incluir el valor de glucosa o IOB/COB como cadena.\nComo cada notificación tiene un diseño diferente, es posible que no funcione con todas las aplicaciones. En caso de problemas, por favor contáctame con una captura de pantalla de la notificación y los registros.</string>
     <string name="sensor_age_label">Antigüedad del sensor</string>
     <string name="sensor_age_value">%1$dd %2$dh</string>
+    <string name="cannula_age_label">Edad de la cánula</string>
     <string name="vibrate_pattern_shorty">Corto</string>
 
     <string name="pref_cat_locksreen_aod">Pantalla de bloqueo y AOD</string>

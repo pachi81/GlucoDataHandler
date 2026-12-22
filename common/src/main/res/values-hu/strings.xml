@@ -823,6 +823,7 @@ Mielőtt engedélyezné ezt a beállítást, először engedélyezze az \"Adás 
     <string name="pref_source_notification_info_summary">Más alkalmazások értesítéseiből származó értékek fogadásához engedély szükséges az értesítések eléréséhez!\nAz értesítésnek tartalmaznia kell a vércukorértéket vagy az IOB/COB-t karakterláncként.\nMivel minden értesítésnek más az elrendezése, előfordulhat, hogy nem működik minden alkalmazással. Probléma esetén kérem, vegye fel velem a kapcsolatot az értesítés képernyőképével és a naplófájlokkal.</string>
     <string name="sensor_age_label">Szenzor kora</string>
     <string name="sensor_age_value">%1$d nap %2$d óra</string>
+    <string name="cannula_age_label">Kanül kora</string>
     <string name="vibrate_pattern_shorty">Rövid</string>
 
     <string name="pref_cat_locksreen_aod">Zárolási képernyő és AOD</string>

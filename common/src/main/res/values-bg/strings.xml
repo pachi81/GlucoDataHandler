@@ -772,6 +772,7 @@
     <string name="pref_source_notification_info_summary">За да получавате стойности от известия на други приложения, е необходимо разрешение за достъп до известията!\nИзвестието трябва да включва или стойността на глюкозата, или IOB/COB като низ.\nТъй като всяко известие има различно оформление, може да не работи с всяко приложение. В случай на проблеми, моля, свържете се с мен със снимка на известието и логовете.</string>
     <string name="sensor_age_label">Възраст на сензора</string>
     <string name="sensor_age_value">%1$dd %2$dh</string>
+    <string name="cannula_age_label">Възраст на канюлата</string>
     <string name="vibrate_pattern_shorty">Кратко</string>
 
     <string name="pref_cat_locksreen_aod">Заключен екран и AOD</string>

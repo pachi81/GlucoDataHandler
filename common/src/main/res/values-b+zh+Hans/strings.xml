@@ -777,6 +777,7 @@
     <string name="pref_source_notification_info_summary">若要从其他应用程序的通知接收数值，需要有访问通知的权限！\n通知必须包含字符串形式的血糖值、IOB 或 COB。\n由于每个通知都有不同的布局配置，因此可能无法与所有应用程序搭配使用。如果发生问题，请透过通知的屏幕截图和记录与我联络。</string>
     <string name="sensor_age_label">传感器使用时间</string>
     <string name="sensor_age_value">%1$d 天 %2$d 小时</string>
+    <string name="cannula_age_label">套管使用时间</string>
     <string name="vibrate_pattern_shorty">短</string>
 
     <string name="pref_cat_locksreen_aod">锁定屏幕和 AOD</string>

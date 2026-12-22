@@ -39,6 +39,7 @@ object ReceiveData: SharedPreferences.OnSharedPreferenceChangeListener {
     const val IOBCOB_TIME = "gdh.IOB_COB_time"
     const val SENSOR_START_TIME = "gdh.sensor_start_time"
     const val SENSOR_ID = "gdh.sensor_id"   // used for start time, otherwise the serial is used
+    const val CANNULA_START_TIME = "gdh.cannula_start_time"
     const val DELTA_FALLING_COUNT = "gdh.delta_falling_count"
     const val DELTA_RISING_COUNT = "gdh.delta_rising_count"
 
@@ -56,6 +57,8 @@ object ReceiveData: SharedPreferences.OnSharedPreferenceChangeListener {
             return startTimePair.second
         return 0L
     }
+    var cannulaStartTime: Long = 0L
+        private set
     var rawValue: Int = 0
     var glucose: Float = 0.0F
     var sourceRate = Float.NaN
@@ -1010,6 +1013,7 @@ object ReceiveData: SharedPreferences.OnSharedPreferenceChangeListener {
                 putString(SERIAL, sensorID)
                 putLong(SENSOR_START_TIME, sensorStartTime)
                 putString(SENSOR_ID, startTimePair.first)
+                putLong(CANNULA_START_TIME, cannulaStartTime)
                 putFloat(RATE, rate)
                 putInt(ALARM, alarm)
                 putFloat(DELTA, deltaValue)
@@ -1037,6 +1041,7 @@ object ReceiveData: SharedPreferences.OnSharedPreferenceChangeListener {
                         Log.i(LOG_ID, "Ignoring saved values as no time is set!")
                         return
                     }
+                    cannulaStartTime = sharedGlucosePref.getLong(CANNULA_START_TIME, 0L)
                     val extras = Bundle()
                     extras.putLong(TIME, sharedGlucosePref.getLong(TIME, time))
                     extras.putFloat(GLUCOSECUSTOM, sharedGlucosePref.getFloat(GLUCOSECUSTOM, glucose))
@@ -1113,6 +1118,17 @@ object ReceiveData: SharedPreferences.OnSharedPreferenceChangeListener {
         return false
     }
 
+    fun setCannulaStartTime(startTime: Long) {
+        if(cannulaStartTime != startTime) {
+            Log.i(LOG_ID, "setCannulaStartTime: " + Utils.getUiTimeStamp(startTime))
+            cannulaStartTime = startTime
+            if(GlucoDataService.context != null) {
+                saveExtras(GlucoDataService.context!!)
+                InternalNotifier.notify(GlucoDataService.context!!, NotifySource.SENSOR_AGE_CHANGED, null)
+            }
+        }
+    }
+
     fun reset(context: Context) {
         try {
             Log.w(LOG_ID, "reset called!")
@@ -1128,6 +1144,7 @@ object ReceiveData: SharedPreferences.OnSharedPreferenceChangeListener {
             deltaValue15Min = Float.NaN
             sensorID = ""
             startTimePair = Pair("", 0L)
+            cannulaStartTime = 0L
             iobCobTime = 0L
             iob = Float.NaN
             eiob = Float.NaN

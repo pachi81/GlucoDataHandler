@@ -773,6 +773,7 @@
     <string name="pref_source_notification_info_summary">Na prijímanie hodnôt z upozornení iných aplikácií je potrebné povolenie na prístup k upozorneniam!\nUpozornenie musí obsahovať buď hodnotu glukózy, alebo IOB/COB ako reťazec.\nKeďže každé upozornenie má iné rozloženie, nemusí fungovať s každou aplikáciou. V prípade problémov prosím ma kontaktujte so snímkou obrazovky s upozornenia a záznamami.</string>
     <string name="sensor_age_label">Životnosť senzora</string>
     <string name="sensor_age_value">%1$dd %2$dh</string>
+    <string name="cannula_age_label">Vek kanyly</string>
     <string name="vibrate_pattern_shorty">Shorty</string>
 
     <string name="pref_cat_locksreen_aod">Zamknutá obrazovka a AOD</string>
