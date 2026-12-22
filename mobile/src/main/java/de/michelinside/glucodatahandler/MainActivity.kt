@@ -1149,6 +1149,10 @@ class MainActivity : AppCompatActivity(), NotifierInterface {
                     tableDetails.addView(createRow(CR.string.sensor_age_label, resources.getString(CR.string.sensor_age_value).format(days, hours)))
 
             }
+            if(ReceiveData.cannulaStartTime > 0) {
+                val duration = Duration.ofMillis(System.currentTimeMillis() - ReceiveData.cannulaStartTime)
+                tableDetails.addView(createRow(CR.string.cannula_age_label, getSensorAgeAsString(duration)))
+            }
             if(ReceiveData.source != DataSource.NONE)
                 tableDetails.addView(createRow(CR.string.info_label_source, resources.getString(ReceiveData.source.resId)))
         }

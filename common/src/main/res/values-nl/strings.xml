@@ -774,6 +774,7 @@
     <string name="pref_source_notification_info_summary">Om waarden te ontvangen van meldingen van andere apps, is een toestemming nodig om toegang te krijgen tot de meldingen!\nDe melding moet de glucosewaarde of IOB/COB als string bevatten.\nAangezien elke melding een andere lay-out heeft, werkt het mogelijk niet met elke app. Neem in geval van problemen contact met mij op met een screenshot van de melding en de logs.</string>
     <string name="sensor_age_label">Sensorleeftijd</string>
     <string name="sensor_age_value">%1$dd %2$dh</string>
+    <string name="cannula_age_label">Leeftijd canule</string>
     <string name="vibrate_pattern_shorty">Kort</string>
 
     <string name="pref_cat_locksreen_aod">Vergrendelscherm en AOD</string>

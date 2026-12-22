@@ -756,6 +756,7 @@
     <string name="pref_source_notification_info_summary">他アプリの通知を受信するには、通知へのアクセス許可が必要です！\n通知には、文字列として血糖値またはIOB/COBが含まれている必要があります。 \n各通知のレイアウトが異なるため、すべてのアプリで動作するとは限りません。問題がある場合は、通知のスクリーンショットとログを添付して連絡してください </string>
     <string name="sensor_age_label">センサー経過時間</string>
     <string name="sensor_age_value">%1$d日 %2$d時間</string>
+    <string name="cannula_age_label">カニューレ使用時間</string>
     <string name="vibrate_pattern_shorty">ショーティー</string>
 
     <string name="pref_cat_locksreen_aod">ロック画面とAlways On Display （AOD）</string>

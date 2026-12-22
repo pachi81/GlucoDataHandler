@@ -842,6 +842,7 @@
     <string name="pref_source_notification_info_summary">To receive values from notifications of other apps, a permission to access the notifications is needed!\nThe notifcation must include either the glucose value or IOB/COB as string.\nAs each notification has a different layout, it may not work with every app. In case of problems, please contact me with a screenshot of the notification and the logs.</string>
     <string name="sensor_age_label">Sensor age</string>
     <string name="sensor_age_value">%1$dd %2$dh</string>
+    <string name="cannula_age_label">Cannula age</string>
     <string name="vibrate_pattern_shorty">Shorty</string>
 
     <string name="pref_cat_locksreen_aod">Lockscreen and AOD</string>

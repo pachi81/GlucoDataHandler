@@ -3,10 +3,13 @@ package de.michelinside.glucodatahandler.common.tasks
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import de.michelinside.glucodatahandler.common.utils.Log
 import de.michelinside.glucodatahandler.common.BuildConfig
 import de.michelinside.glucodatahandler.common.Constants
 import de.michelinside.glucodatahandler.common.ReceiveData
+import de.michelinside.glucodatahandler.common.SourceState
 import de.michelinside.glucodatahandler.common.database.GlucoseValue
 import de.michelinside.glucodatahandler.common.database.dbAccess
 import de.michelinside.glucodatahandler.common.notifier.DataSource
@@ -18,6 +21,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.lang.NumberFormatException
 import java.math.RoundingMode
+import java.net.HttpURLConnection
 import kotlin.math.min
 
 class NightscoutSourceTask: DataSourceTask(Constants.SHARED_PREF_NIGHTSCOUT_ENABLED, DataSource.NIGHTSCOUT) {
@@ -28,9 +32,29 @@ class NightscoutSourceTask: DataSourceTask(Constants.SHARED_PREF_NIGHTSCOUT_ENAB
         private var token = ""
         private var iob_cob_support = true
         private var lastIobCobTime = 0L
+        private var lastAgeRequestTime = 0L
+        private const val AGE_INTERVAL_MINUTE = 15L
         const val PEBBLE_ENDPOINT = "/pebble"
         const val ENTRIES_ENDPOINT = "/api/v1/entries/current.json"
         const val GRAPHDATA_ENDPOINT = "/api/v1/entries/sgv.json?find[date][\$gt]=%d&count=%d"
+        const val AGE_ENDPOINT = "/api/v2/properties/sage,cage"
+
+        private fun getTreatmentDate(event: JSONObject?): Long {
+            if (event == null || !event.optBoolean("found"))
+                return 0L
+            return (event.opt("treatmentDate") as? Number)?.toLong() ?: 0L
+        }
+
+        // start time of the current sensor or 0 if there is none logged
+        fun parseSensorStartTime(properties: JSONObject): Long {
+            val sage = properties.optJSONObject("sage") ?: return 0L
+            return maxOf(getTreatmentDate(sage.optJSONObject("Sensor Change")), getTreatmentDate(sage.optJSONObject("Sensor Start")))
+        }
+
+        // time of the last site change or 0 if there is none logged
+        fun parseCannulaStartTime(properties: JSONObject): Long {
+            return getTreatmentDate(properties.optJSONObject("cage"))
+        }
 
         fun parsePebbleIobCob(jsonObject: JSONObject, bundle: Bundle): Boolean {
             var result = false
@@ -90,6 +114,53 @@ class NightscoutSourceTask: DataSourceTask(Constants.SHARED_PREF_NIGHTSCOUT_ENAB
     }
 
     override fun getValue() : Boolean {
+        val result = getGlucoseValue()
+        if (!retry && lastState != SourceState.ERROR)
+            updateAges()
+        return result
+    }
+
+    override fun disable() {
+        lastAgeRequestTime = 0L
+        ReceiveData.setCannulaStartTime(0L)
+    }
+
+    // sensor and cannula age are optional, so any error here must not change the state of the source
+    private fun updateAges() {
+        if (Utils.getElapsedTimeMinute(lastAgeRequestTime) < AGE_INTERVAL_MINUTE)
+            return
+        lastAgeRequestTime = System.currentTimeMillis()
+        try {
+            val request = HttpRequest()  // use own request as httpGet sets the source state on error
+            val code = request.get(getUrl(AGE_ENDPOINT), getHeader(), getTrustAllCertificates())
+            val body = request.response
+            if (code != HttpURLConnection.HTTP_OK || body.isNullOrEmpty()) {
+                Log.w(LOG_ID, "No sensor and cannula age available - code: $code")
+                return
+            }
+            val properties = JSONObject(body)
+            val sensorStartTime = parseSensorStartTime(properties)
+            val cannulaStartTime = parseCannulaStartTime(properties)
+            Handler(Looper.getMainLooper()).post {
+                try {
+                    if (enabled) {
+                        // only use a newer sensor to not overwrite a start time set by the user
+                        if (ReceiveData.source == DataSource.NIGHTSCOUT && sensorStartTime > ReceiveData.sensorStartTime)
+                            ReceiveData.setSensorStartTime(Constants.GDH_MANUAL_SENSOR_ID, sensorStartTime, true)
+                        ReceiveData.setCannulaStartTime(cannulaStartTime)
+                    }
+                } catch (exc: Exception) {
+                    Log.e(LOG_ID, "Exception while setting sensor and cannula age: " + exc.message)
+                }
+            }
+        } catch (exc: InterruptedException) {
+            throw exc // re throw interruption
+        } catch (exc: Exception) {
+            Log.e(LOG_ID, "Exception while getting sensor and cannula age: " + exc.message)
+        }
+    }
+
+    private fun getGlucoseValue() : Boolean {
         val firstNeededValue = getFirstNeedGraphValueTime(1, firstGetValue, true) // always use entries for getting data
         if (firstNeededValue > 0) {
             if(getGraphData(firstNeededValue) && !iob_cob_support) {
@@ -131,6 +202,7 @@ class NightscoutSourceTask: DataSourceTask(Constants.SHARED_PREF_NIGHTSCOUT_ENAB
             when(key) {
                 Constants.SHARED_PREF_NIGHTSCOUT_URL -> {
                     url = sharedPreferences.getString(Constants.SHARED_PREF_NIGHTSCOUT_URL, "")!!.trim().trimEnd('/')
+                    lastAgeRequestTime = 0L
                     result = true
                 }
                 Constants.SHARED_PREF_NIGHTSCOUT_SECRET -> {

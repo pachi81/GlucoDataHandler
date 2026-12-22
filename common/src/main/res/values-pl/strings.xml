@@ -774,6 +774,7 @@
     <string name="pref_source_notification_info_summary">Aby otrzymywać wartości z powiadomień innych aplikacji, potrzebne jest uprawnienie dostępu do powiadomień! Powiadomienie musi zawierać wartość glukozy lub IOB/COB jako ciąg znaków.\nPonieważ każde powiadomienie ma inny układ, może nie działać z każdą aplikacją. W przypadku problemów, proszę o kontakt ze zrzutem ekranu powiadomienia i logami.</string>
     <string name="sensor_age_label">Czas działania sensora</string>
     <string name="sensor_age_value">%1$dd %2$dh</string>
+    <string name="cannula_age_label">Wiek kaniuli</string>
     <string name="vibrate_pattern_shorty">Krótko</string>
     
     <string name="pref_cat_locksreen_aod">Ekran blokady i AOD</string>

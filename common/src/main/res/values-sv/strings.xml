@@ -765,6 +765,7 @@
     <string name="pref_source_notification_info_summary">För att ta emot värden från meddelanden från andra appar krävs en behörighet för åtkomst till meddelanden!\nMeddelandet måste innehålla antingen blodsockervärdet eller IOB/COB som en sträng.\nEftersom varje meddelande har en annan layout kanske det inte fungerar med varje app. Vid problem, kontakta mig med en skärmdump av meddelandet och loggarna.</string>
     <string name="sensor_age_label">Sensorålder</string>
     <string name="sensor_age_value">%1$dd %2$dh</string>
+    <string name="cannula_age_label">Kanylens ålder</string>
     <string name="vibrate_pattern_shorty">Kort</string>
 
     <string name="pref_cat_locksreen_aod">Låsskärm och AOD</string>
