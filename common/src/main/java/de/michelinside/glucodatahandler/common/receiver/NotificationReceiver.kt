@@ -1,5 +1,6 @@
 package de.michelinside.glucodatahandler.common.receiver
 
+import android.app.Notification
 import android.content.ComponentName
 import android.content.Context
 import android.content.SharedPreferences
@@ -42,12 +43,14 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
     private var lastValueChanged = false
     private var waitForAdditionalIobNotification: Handler? = null
     private var waitForAdditionalIobNotificationRunnable: Runnable? = null
+    private var waitForManualCheckNotification: Handler? = null
+    private var waitForManualCheckNotificationRunnable: Runnable? = null
     private val trendRegex = "([→↗↑↘↓⇈⇊])".toRegex()
     private val receivedNotifications = mutableListOf<StatusBarNotification>()
     private val intervalCheckTimeSpan = 10 // seconds -> from interval-timespan until interval+timespan
     private var isOutOfSync = true  // initially out of sync to accept first notifications
     private val minNotificationInterval = 2 // seconds -> minimum interval between notifications in out-of-sync mode
-
+    private var lastValueNotificationKey: String? = null
 
     companion object {
         private val LOG_ID = "GDH.NotificationReceiver"
@@ -241,6 +244,45 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
         }
     }
 
+    private fun checkNotificationManual() {
+        if(lastValueNotificationKey.isNullOrEmpty())
+            return
+        getActiveNotifications(arrayOf(lastValueNotificationKey)).forEach { sbn ->
+            Log.i(LOG_ID, "Checking active notification for key $lastValueNotificationKey")
+            val sharedPref = applicationContext.getSharedPreferences(Constants.SHARED_PREF_TAG, MODE_PRIVATE)
+            if (validGlucoseNotification(sbn, sharedPref)) {
+                parseValue(sbn)
+                return@forEach
+            }
+        }
+
+    }
+
+    private fun startWaitManualCheckThread(waitTime: Long = 2000) {
+        stopWaitManualThread()
+        Log.i(LOG_ID, "Start wait manual check thread for $waitTime ms with key $lastValueNotificationKey")
+        if(lastValueNotificationKey.isNullOrEmpty())
+            return
+        val handler = Handler(applicationContext.mainLooper)
+        val runnable = Runnable {
+            waitForManualCheckNotificationRunnable = null
+            checkNotificationManual()
+        }
+        waitForManualCheckNotificationRunnable = runnable
+        waitForManualCheckNotification = handler
+        handler.postDelayed(runnable, waitTime)
+    }
+
+    private fun stopWaitManualThread() {
+        if (waitForManualCheckNotificationRunnable != null) {
+            Log.d(LOG_ID, "Stop running wait manual check thread!")
+            waitForManualCheckNotification?.removeCallbacks(waitForManualCheckNotificationRunnable!!)
+            waitForManualCheckNotificationRunnable = null
+            waitForManualCheckNotification = null
+            Log.i(LOG_ID, "IOB wait thread stopped!")
+        }
+    }
+
     private fun hasOngoingNotification(packageName: String): Boolean {
         if(PackageUtils.isDexcomG7App(packageName)) // G7 foreground has disabled ongoing flag
             return (onGoingNotificationPackage == packageName)  // new app versions provide an ongoing notification
@@ -262,6 +304,8 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
             return true
         if(packageName.lowercase().startsWith("com.isens.csair"))  // Caresense Air
             return true
+        if(packageName.lowercase().startsWith("com.diabeloop.dblg2"))  // DBLG2
+            return true
 
         if(onGoingNotificationPackage == packageName)
             return true
@@ -276,6 +320,8 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
         if(packageName.lowercase().startsWith("com.signos."))  // Signos (uses Dexcom Sensor)
             return true
         if(packageName.lowercase().startsWith("com.isens.csair"))  // Caresense Air
+            return true
+        if(packageName.lowercase().startsWith("com.diabeloop.dblg2"))  // DBLG2
             return true
         return false
     }
@@ -316,6 +362,8 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
         if(packageName.lowercase().startsWith("com.sinocare.ican.health"))
             return false
         if(packageName.lowercase().startsWith("com.microtech.aidexx.diaexport."))
+            return false
+        if(packageName.lowercase().startsWith("com.diabeloop.dblg2"))  // DBLG2
             return false
         return sharedPref.getBoolean(Constants.SHARED_PREF_SOURCE_NOTIFICATION_READER_VALUE_WITH_UNIT, false)
     }
@@ -368,7 +416,21 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
                 return true
             }
         }
-
+        if(packageName.lowercase().startsWith("com.diabeloop.dblg2")) { // DBLG2
+            /*
+            DBLG2 has a foreground notification, which is triggered every 5 minutes.
+            The value notification is only triggered, if the value has been changed,
+            so this notification is used to trigger the check of the notification manually
+             */
+            val extras = sbn.notification?.extras
+            val title: String? = extras?.getCharSequence("android.title")?.toString()
+            val text = extras?.getCharSequence("android.text")?.toString()
+            if(!title.isNullOrEmpty() && !text.isNullOrEmpty()) {
+                Log.i(LOG_ID, "DBGL2 foreground notification updated with title '${title}' and text '${text}' at ${Utils.getUiTimeStamp(sbn.postTime)} -> ignore and wait for next value notification")
+                startWaitManualCheckThread()  // wait for the next notification, which should contain the value, otherwise poll manually
+                return true
+            }
+        }
         return false
     }
 
@@ -394,6 +456,9 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
 
     private fun validGlucoseNotification(sbn: StatusBarNotification, sharedPref: SharedPreferences): Boolean {
         if (sbn.packageName == sharedPref.getString(Constants.SHARED_PREF_SOURCE_NOTIFICATION_READER_APP, "")) {
+            if(lastValueNotificationKey == sbn.key) {
+                stopWaitManualThread()
+            }
             updateOnlyChangedValue = false
             val minDiff = 50
             val diffValueTime = (sbn.postTime - ReceiveData.time)/1000 // in seconds
@@ -511,6 +576,10 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
                     Log.d(LOG_ID, "New notification posted from ${sbn.packageName} - ongoing: ${sbn.isOngoing} (flags: ${sbn.notification?.flags}, prio: ${sbn.notification?.priority}, id=${sbn.id}, tag=${sbn.tag}, channel=${sbn.notification.channelId}, key=${sbn.key}) - posted: ${Utils.getUiTimeStamp(sbn.postTime)} (${sbn.postTime}) - when ${Utils.getUiTimeStamp(sbn.notification.`when`)} (${sbn.notification.`when`})")
                     if(sbn.packageName == applicationContext.packageName)
                         return  // ignore notification from own app
+                    if(sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) {
+                        Log.d(LOG_ID, "Ignoring Android group summary notifications")
+                        return // ignoring system grouped notifications
+                    }
                     val sharedPref = applicationContext.getSharedPreferences(Constants.SHARED_PREF_TAG, MODE_PRIVATE)
                     if (validGlucoseNotification(sbn, sharedPref)) {
                         parseValue(sbn)
@@ -848,6 +917,7 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
             receivedNotifications.clear()
             lastValueChanged = lastValue != glucoseValue
             lastNewValueTime = sbn.postTime
+            lastValueNotificationKey = sbn.key
             lastValue = glucoseValue
             val glucoExtras = Bundle()
             glucoExtras.putString(ReceiveData.SERIAL, PackageUtils.getAppName(applicationContext, sbn.packageName))
