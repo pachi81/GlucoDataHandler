@@ -406,13 +406,15 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
             if(isSpecialNotification(sbn))
                 return false
             val interval = getInterval(sbn.packageName, sharedPref)
+            val intervalTimeSec = interval * 60
 
             // Handle out-of-sync mode: accept all notifications with minimum interval, regardless of value changes
             if(isOutOfSync && interval >= 3) {
                 Log.i(LOG_ID, "Out of sync mode active - checking minimum interval of ${minNotificationInterval}s (diff: $diffNotifyTime)")
                 if(diffNotifyTime >= minNotificationInterval) {
                     // In out-of-sync mode, ignore duplicate values like in normal mode
-                    updateOnlyChangedValue = true
+                    updateOnlyChangedValue = diffValueTime<=(intervalTimeSec-intervalCheckTimeSpan)
+                    Log.d(LOG_ID, "Trigger notification check in out of sync mode after ${diffValueTime}s - updateOnlyChangedValue: $updateOnlyChangedValue")
                     return true
                 }
                 Log.i(LOG_ID, "Ignoring notification - minimum interval not reached")
@@ -425,7 +427,6 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
                 stopWaitThread()
 
                 // Check if out-of-sync should be activated: time jump > interval + 1 minute
-                val intervalTimeSec = interval * 60
                 val outOfSyncThreshold = intervalTimeSec + 60
                 if(diffValueTime > outOfSyncThreshold) {
                     Log.i(LOG_ID, "Activating out-of-sync mode! Time jump detected: $diffValueTime > $outOfSyncThreshold")
