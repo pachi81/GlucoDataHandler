@@ -35,11 +35,13 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
     private var lastIobNotificationTime = 0L
     private var updateOnlyChangedValue = false
     private var lastValue = Float.NaN
-    private var waitForAdditionalNotification: Thread? = null
+    private var waitForAdditionalNotification: Handler? = null
+    private var waitForAdditionalNotificationRunnable: Runnable? = null
     private var multiValueNotificationPackage: String? = null  // notification updates several times within 0s for new values
     private var onGoingNotificationPackage = ""
     private var lastValueChanged = false
-    private var waitForAdditionalIobNotification: Thread? = null
+    private var waitForAdditionalIobNotification: Handler? = null
+    private var waitForAdditionalIobNotificationRunnable: Runnable? = null
     private val trendRegex = "([→↗↑↘↓⇈⇊])".toRegex()
     private val receivedNotifications = mutableListOf<StatusBarNotification>()
     private val intervalCheckTimeSpan = 10 // seconds -> from interval-timespan until interval+timespan
@@ -188,79 +190,54 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
         return LOG_ID
     }
 
-    private fun isWaitThreadActive(): Boolean {
-        return waitForAdditionalNotification != null && waitForAdditionalNotification!!.isAlive
-    }
-
     private fun startWaitThread(sbn: StatusBarNotification, waitTime: Long = 3000) {
         stopWaitThread()
         receivedNotifications.add(sbn)
         Log.i(LOG_ID, "Start wait thread for $waitTime ms")
-        waitForAdditionalNotification = Thread {
-            try {
-                Thread.sleep(waitTime)
-                // no additional notification, parse this one
-                Handler(applicationContext.mainLooper).post {
-                    parseValueNotificationList(receivedNotifications)
-                    receivedNotifications.clear()
-                }
-            } catch (_: InterruptedException) {
-                Log.d(LOG_ID, "Wait thread interrupted")
-            } catch (exc: Exception) {
-                Log.e(LOG_ID, "Exception in delay thread: " + exc.toString())
-            }
+        val handler = Handler(applicationContext.mainLooper)
+        val runnable = Runnable {
+            Log.d(LOG_ID,"Wait thread timed out parsing last notifications")
+            waitForAdditionalNotificationRunnable = null
+            parseValueNotificationList(receivedNotifications)
+            receivedNotifications.clear()
         }
-        waitForAdditionalNotification!!.start()
+        waitForAdditionalNotificationRunnable = runnable
+        waitForAdditionalNotification = handler
+        handler.postDelayed(runnable, waitTime)
     }
 
     private fun stopWaitThread() {
-        Log.v(LOG_ID, "Stop wait thread for $waitForAdditionalNotification")
-        if (isWaitThreadActive() && waitForAdditionalNotification!!.id != Thread.currentThread().id )
-        {
+        if (waitForAdditionalNotificationRunnable != null) {
             Log.d(LOG_ID, "Stop running wait thread!")
-            waitForAdditionalNotification!!.interrupt()
-            while(waitForAdditionalNotification!!.isAlive)
-                Thread.sleep(1)
-            Log.i(LOG_ID, "Wait thread stopped!")
+            waitForAdditionalNotification?.removeCallbacks(waitForAdditionalNotificationRunnable!!)
+            waitForAdditionalNotificationRunnable = null
             waitForAdditionalNotification = null
+            Log.i(LOG_ID, "Wait thread stopped!")
         }
-    }
-
-    private fun isIobWaitThreadActive(): Boolean {
-        return waitForAdditionalIobNotification != null && waitForAdditionalIobNotification!!.isAlive
     }
 
     private fun startIobWaitThread(sbn: StatusBarNotification, waitTime: Long = 1000) {
         stopIobWaitThread()
         Log.i(LOG_ID, "Start IOB wait thread for $waitTime ms")
-        waitForAdditionalIobNotification = Thread {
-            try {
-                Thread.sleep(waitTime)
-                // no additional notification, parse this one
-                Handler(applicationContext.mainLooper).post {
-                    val diffTime = (sbn.postTime - ReceiveData.iobCobTime)/1000 // in seconds
-                    Log.i(LOG_ID, "Handle wait IOB notification - diff: $diffTime")
-                    parseIobCobValue(sbn)
-                }
-            } catch (_: InterruptedException) {
-                Log.d(LOG_ID, "IOB wait thread interrupted")
-            } catch (exc: Exception) {
-                Log.e(LOG_ID, "Exception in delay IOB thread: " + exc.toString())
-            }
+        val handler = Handler(applicationContext.mainLooper)
+        val runnable = Runnable {
+            waitForAdditionalIobNotificationRunnable = null
+            val diffTime = (sbn.postTime - ReceiveData.iobCobTime)/1000 // in seconds
+            Log.i(LOG_ID, "Handle wait IOB notification - diff: $diffTime")
+            parseIobCobValue(sbn)
         }
-        waitForAdditionalIobNotification!!.start()
+        waitForAdditionalIobNotificationRunnable = runnable
+        waitForAdditionalIobNotification = handler
+        handler.postDelayed(runnable, waitTime)
     }
 
     private fun stopIobWaitThread() {
-        Log.v(LOG_ID, "Stop IOB wait thread for $waitForAdditionalIobNotification")
-        if (isIobWaitThreadActive() && waitForAdditionalIobNotification!!.id != Thread.currentThread().id )
-        {
+        if (waitForAdditionalIobNotificationRunnable != null) {
             Log.d(LOG_ID, "Stop running IOB wait thread!")
-            waitForAdditionalIobNotification!!.interrupt()
-            while(waitForAdditionalIobNotification!!.isAlive)
-                Thread.sleep(1)
-            Log.i(LOG_ID, "IOB wait thread stopped!")
+            waitForAdditionalIobNotification?.removeCallbacks(waitForAdditionalIobNotificationRunnable!!)
+            waitForAdditionalIobNotificationRunnable = null
             waitForAdditionalIobNotification = null
+            Log.i(LOG_ID, "IOB wait thread stopped!")
         }
     }
 
