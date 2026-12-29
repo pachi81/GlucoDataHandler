@@ -219,6 +219,8 @@ object ReceiveData: SharedPreferences.OnSharedPreferenceChangeListener {
     }
 
     fun getAsText(context: Context, withIobCob: Boolean = false, withZeroTime: Boolean = true): String {
+        if (time == 0L)
+            return context.getString(R.string.no_data)
         if(isObsoleteShort())
             return context.getString(R.string.no_new_value, getElapsedTimeMinute())
         var text = ""
@@ -593,6 +595,8 @@ object ReceiveData: SharedPreferences.OnSharedPreferenceChangeListener {
     }
 
     fun getElapsedRelativeTimeAsString(context: Context, fullText: Boolean = false): String {
+        if (time == 0L)
+            return "--"
         val elapsed_time = getElapsedTimeMinute()
         if (elapsed_time > 60)
             return context.getString(R.string.elapsed_time_hour)
