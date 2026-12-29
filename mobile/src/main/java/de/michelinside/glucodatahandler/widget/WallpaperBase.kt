@@ -8,6 +8,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.os.Bundle
 import android.text.SpannableStringBuilder
 import android.text.style.ForegroundColorSpan
@@ -31,7 +32,6 @@ import de.michelinside.glucodatahandler.common.notifier.NotifySource
 import de.michelinside.glucodatahandler.common.utils.BitmapUtils
 import de.michelinside.glucodatahandler.common.utils.Utils
 import android.text.Spanned
-import androidx.core.graphics.ColorUtils
 import de.michelinside.glucodatahandler.common.GlucoDataService
 import de.michelinside.glucodatahandler.common.chart.ChartBitmapHandler
 
@@ -362,19 +362,20 @@ abstract class WallpaperBase(protected val context: Context, protected val LOG_I
             val imageSize = if(size == 1) 40 else if(size <= 5) 50 else if( size < 15) 100 else 200
             viewIcon.setImageIcon(BitmapUtils.getRateAsIcon(LOG_ID+"_trend", color=color, width = imageSize, height = imageSize))
 
-            txtTime.text =  "🕒 ${ReceiveData.getElapsedTimeMinuteAsString(context)}"
+            txtTime.text = buildImageString(context, R.drawable.icon_clock, "🕒", " ${ReceiveData.getElapsedTimeMinuteAsString(context)}", color)
             if(graphImage != null)
-                txtDelta.text = "Δ  ${ReceiveData.getDeltaAsString()}"
+                txtDelta.text = buildImageString(context, R.drawable.icon_delta, "Δ", "  ${ReceiveData.getDeltaAsString()}", color)
             else
-                txtDelta.text = " Δ ${ReceiveData.getDeltaAsString()}"
+                txtDelta.text = buildImageString(context, R.drawable.icon_delta, " Δ", " ${ReceiveData.getDeltaAsString()}", color)
             if(ReceiveData.iob.isNaN())
                 txtIob.visibility = GONE
             else
-                txtIob.text = "💉 ${ReceiveData.getIobAsString()}"
+                txtIob.text = buildImageString(context, R.drawable.icon_injection, "💉", " ${ReceiveData.getIobAsString()}", color)
             if(ReceiveData.cob.isNaN())
                 txtCob.visibility = GONE
             else
-                txtCob.text = "🍔 ${ReceiveData.getCobAsString()}"
+                txtCob.text = buildImageString(context, R.drawable.icon_burger, "🍔", " ${ReceiveData.getCobAsString()}", color)
+
 
             val usedSize = if(graphImage != null && (txtIob.visibility == VISIBLE || txtCob.visibility == VISIBLE)) size/2 else size
             val textUsedSize = if(graphImage != null && (txtIob.visibility == VISIBLE || txtCob.visibility == VISIBLE)) size*3/4 else size
@@ -449,11 +450,26 @@ abstract class WallpaperBase(protected val context: Context, protected val LOG_I
         return null
     }
 
-    private fun levelToScale(level: Int): Float {
-        val clampedLevel = level.coerceIn(1, 10)
-        if (clampedLevel >= 10) return 1f
-        val dimFraction = (10 - clampedLevel) * 0.1f
-        return (1f - dimFraction * 0.75f).coerceIn(0.15f, 1f)
+    private fun buildImageString(context: Context, res: Int, emoji: String, text: String, colour: Int? = null): SpannableStringBuilder {
+        val spannable = SpannableStringBuilder("")
+        if (colour == null) {
+            spannable.append(emoji + text)
+        }
+        else {
+            spannable.append(" $text")
+            val drawable: Drawable? = ContextCompat.getDrawable(context, res)
+            if (drawable != null) {
+                DrawableCompat.setTint(drawable, colour)
+                drawable.setBounds(0, 0, drawable.intrinsicWidth, drawable.intrinsicHeight)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    spannable.setSpan(ImageSpan(drawable, ImageSpan.ALIGN_CENTER), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                } else{
+                    spannable.setSpan(ImageSpan(drawable, ImageSpan.ALIGN_BOTTOM), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+                spannable.setSpan(ForegroundColorSpan(colour), 1, spannable.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
+        return spannable
     }
 
     private fun levelToDimAlpha(level: Int): Int {
