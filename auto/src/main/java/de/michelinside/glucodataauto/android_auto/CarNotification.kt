@@ -295,6 +295,8 @@ object CarNotification: NotifierInterface, SharedPreferences.OnSharedPreferenceC
             .setImportant(true)
             .build()
         val messagingStyle = NotificationCompat.MessagingStyle(person)
+        if (ReceiveData.time == 0L)
+            return messagingStyle.addMessage(context.getString(CR.string.no_data), System.currentTimeMillis(), person)
         var title = if (isObsolete)
                 context.getString(CR.string.no_new_value, ReceiveData.getElapsedTimeMinute())
             else
