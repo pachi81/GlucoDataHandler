@@ -19,6 +19,17 @@ Les paramètres sont stockés sous `%LOCALAPPDATA%\GlucoBox\settings.json`. Déc
 
 Pas encore d'exécutable autonome ni d'installateur définitif. LibreLinkUp est expérimental, les autres fournisseurs nécessitent des tests réels séparés.
 
+## Widget 0.4.0-alpha (compatible avec le compagnon Windows 0.3.1)
+
+Le ZIP du plugin seul est à importer dans PhoneBox, avec le même identifiant et la même clé de widget. Le compagnon Windows, les identifiants et les clés de push ne changent pas.
+
+- Formats automatique, compact, standard et étendu. Les tuiles trop petites basculent en compact pour garder la valeur et l'état visibles.
+- Options traduites en français et anglais : unité, taille, fournisseur, variation, heure, courbe, seuils et couleurs.
+- Les seuils de coloration sont exprimés en mg/dL même si l'unité d'affichage est mmol/L. Valeurs initiales 70 et 180, purement visuelles, modifiables ; un couple de seuils incohérent désactive la classification et la bande. Ce ne sont ni des consignes de traitement ni des alarmes.
+- Courbe de 1, 3, 6, 12 ou 24 h. Le connecteur actuel ne publie que jusqu'à 3 h ; le widget indique la couverture partielle et laisse le reste vide. Pas de stockage supplémentaire, ni d'interpolation à travers les longues interruptions.
+- En cas d'arrêt, de perte de connexion ou de données périmées, la glycémie et la courbe sont masquées. Le mode démo reste clairement identifié.
+- Tests JavaScript avec données fictives ; validation visuelle finale sur PhoneBox/Android à faire. Le test Chromium facultatif est disponible dans `tests/test_widget_browser.js` (Playwright et navigateur installés).
+
 ## FreeStyle Libre / LibreLinkUp (beta, non validé en réel)
 
 - Choisir *FreeStyle Libre (beta)* dans l'interface, entrer les identifiants **LibreLinkUp** avec partage autorisé, puis cliquer sur Rechercher.

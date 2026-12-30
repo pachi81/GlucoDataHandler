@@ -2,28 +2,208 @@
   "api": 1,
   "id": "glucobox",
   "name": "GlucoBox",
-  "description": "Supplementary glucose display from the GlucoBox desktop bridge. Not for treatment or alarms.",
-  "version": "0.3.0-alpha",
+  "description": "Customizable glucose display with trend and history from GlucoBox. Supplementary display only.",
+  "version": "0.4.0-alpha",
   "author": "GlucoBox contributors (based on Michael Pach's GlucoDataHandler)",
   "license": "MIT",
   "homepage": "https://github.com/Mikael57fr/phonebox-glucobox",
   "minPhoneBox": "0.11.5",
   "icon": "icon.png",
-  "reads": {"push": ["glucobox.live", "glucobox.demo"], "state": []},
-  "locales": [],
+  "reads": {
+    "push": [
+      "glucobox.live",
+      "glucobox.demo"
+    ],
+    "state": []
+  },
+  "locales": [
+    "en",
+    "fr"
+  ],
   "widgets": [
     {
       "id": "glucose",
-      "name": "Glucose / Glycémie",
-      "desc": "Latest reading, trend, time and history",
+      "name": "Glucose",
+      "desc": "Responsive glucose display, trend and history",
       "html": "glucose.html",
-      "css": ["glucose.css"],
-      "js": ["glucose.js"],
-      "w": 4, "h": 3, "minW": 2, "minH": 2,
+      "css": [
+        "glucose.css"
+      ],
+      "js": [
+        "glucose.js"
+      ],
+      "w": 4,
+      "h": 3,
+      "minW": 2,
+      "minH": 2,
       "options": [
-        {"key":"source","label":"Data source","type":"select","default":"glucobox.live","choices":[["glucobox.live","Live"],["glucobox.demo","Synthetic demo"]]},
-        {"key":"unit","label":"Unit","type":"select","default":"mgdl","choices":[["mgdl","mg/dL"],["mmol","mmol/L"]]},
-        {"key":"showGraph","label":"Show graph","type":"bool","default":true}
+        {
+          "key": "source",
+          "label": "Data source",
+          "type": "select",
+          "default": "glucobox.live",
+          "choices": [
+            [
+              "glucobox.live",
+              "Live"
+            ],
+            [
+              "glucobox.demo",
+              "Synthetic demo"
+            ]
+          ]
+        },
+        {
+          "key": "unit",
+          "label": "Unit",
+          "type": "select",
+          "default": "mgdl",
+          "choices": [
+            [
+              "mgdl",
+              "mg/dL"
+            ],
+            [
+              "mmol",
+              "mmol/L"
+            ]
+          ]
+        },
+        {
+          "key": "layout",
+          "label": "Layout",
+          "type": "select",
+          "default": "auto",
+          "choices": [
+            [
+              "auto",
+              "Automatic"
+            ],
+            [
+              "compact",
+              "Compact"
+            ],
+            [
+              "standard",
+              "Standard"
+            ],
+            [
+              "extended",
+              "Extended"
+            ]
+          ]
+        },
+        {
+          "key": "textScale",
+          "label": "Text size (%)",
+          "type": "number",
+          "default": 100,
+          "min": 80,
+          "max": 130,
+          "step": 5
+        },
+        {
+          "key": "showProvider",
+          "label": "Show provider",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "showDelta",
+          "label": "Show change",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "showTime",
+          "label": "Show measurement time",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "showGraph",
+          "label": "Show graph",
+          "type": "bool",
+          "default": true,
+          "section": "Graph"
+        },
+        {
+          "key": "history",
+          "label": "Graph duration",
+          "type": "select",
+          "default": "180",
+          "choices": [
+            [
+              "60",
+              "1 h"
+            ],
+            [
+              "180",
+              "3 h"
+            ],
+            [
+              "360",
+              "6 h"
+            ],
+            [
+              "720",
+              "12 h"
+            ],
+            [
+              "1440",
+              "24 h"
+            ]
+          ]
+        },
+        {
+          "key": "showThresholds",
+          "label": "Show display thresholds",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "key": "low",
+          "label": "Lower display threshold (mg/dL)",
+          "type": "number",
+          "default": 70,
+          "min": 36,
+          "max": 599,
+          "step": 1,
+          "section": "Display colors"
+        },
+        {
+          "key": "high",
+          "label": "Upper display threshold (mg/dL)",
+          "type": "number",
+          "default": 180,
+          "min": 37,
+          "max": 600,
+          "step": 1
+        },
+        {
+          "key": "accent",
+          "label": "In-range color",
+          "type": "color",
+          "default": "#70d6b1"
+        },
+        {
+          "key": "lowColor",
+          "label": "Below range color",
+          "type": "color",
+          "default": "#ff8b89"
+        },
+        {
+          "key": "highColor",
+          "label": "Above range color",
+          "type": "color",
+          "default": "#ffd284"
+        },
+        {
+          "key": "background",
+          "label": "Background color",
+          "type": "color",
+          "default": "#141a26"
+        }
       ]
     }
   ]
