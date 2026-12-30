@@ -13,7 +13,7 @@ const path="phonebox/glucobox/";
    window.sample={"glucobox.live":{data:{schema:1,demo:false,status:"ok",provider:"dexcom",latest:history.at(-1),delta:6,history}}};
    handlers.push(sample);
   });
-  for(const [w,h,layout] of [[160,105,"compact"],[220,155,"standard"],[260,205,"standard"],[320,240,"standard"],[380,190,"standard"],[400,250,"extended"],[768,350,"extended"],[1024,450,"extended"]]){
+  for(const [w,h,layout] of [[160,105,"compact"],[150,220,"standard"],[220,155,"standard"],[260,205,"standard"],[320,240,"standard"],[380,190,"standard"],[400,250,"extended"],[768,350,"extended"],[1024,450,"extended"]]){
     await page.setViewportSize({width:w,height:h});
     await page.waitForTimeout(100);
     const metrics=await page.evaluate(()=>{

@@ -42,3 +42,31 @@ html,body{height:100%;margin:0;font-family:system-ui,-apple-system,sans-serif;ov
 @media(max-width:185px){.gluco{padding:7px;gap:4px}.reading{gap:4px}.top{gap:4px}#value{letter-spacing:-.035em}.meta{gap:4px}}
 @media(max-height:125px){.gluco{padding:6px 8px;gap:3px}.summary{gap:2px}.meta{font-size:.8em}#status{font-size:.8em}}
 [hidden]{display:none!important}
+
+/* Tall, narrow cards have room for a graph; size the reading to the card width. */
+@media(min-height:145px) and (max-width:359px){
+  [data-layout="standard"][data-graph="on"] #value{
+    font-size:clamp(22px,calc(min(21vw * var(--scale),25vw,25vh)),78px)
+  }
+  [data-layout="standard"][data-graph="on"] #arrow{
+    font-size:clamp(13px,calc(min(9vw * var(--scale),11vw,12vh)),34px)
+  }
+}
+/* With no chart, make use of the whole card instead of centering a small block. */
+@media(min-height:145px){
+  [data-graph="off"]{justify-content:flex-start}
+  [data-graph="off"] .summary{
+    flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px
+  }
+  [data-graph="off"] .reading{
+    flex:1;min-height:0;display:grid;grid-template-columns:max-content max-content;
+    align-content:center;align-items:baseline;justify-content:center;row-gap:5px;column-gap:5px
+  }
+  [data-graph="off"] #value{font-size:clamp(22px,calc(min(29vw * var(--scale),31vw,35vh)),128px)}
+  [data-graph="off"] #arrow{font-size:clamp(14px,calc(min(12vw * var(--scale),14vw,17vh)),52px)}
+  [data-graph="off"] #unit{grid-column:1/-1;text-align:center;font-size:clamp(10px,calc(4.5vw * var(--scale)),18px)}
+  [data-graph="off"] .meta{justify-content:center;text-align:center}
+  [data-graph="off"] #status{text-align:center}
+  [data-graph="off"] #arrow[hidden]{display:none!important}
+  [data-graph="off"] .reading:has(#arrow[hidden]){grid-template-columns:max-content}
+}

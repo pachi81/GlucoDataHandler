@@ -96,7 +96,7 @@
   }
   function render() {
     const opt=options(), root=get("widget"), rect=root.getBoundingClientRect(), style=root.style;
-    const compact=opt.layout==="compact"||rect.height<155||rect.width<180;
+    const compact=opt.layout==="compact"||rect.height<125||rect.width<112;
     const extended=!compact && (opt.layout==="extended"||opt.layout==="auto") && rect.width>=360&&rect.height>=220;
     root.dataset.layout=compact?"compact":extended?"extended":"standard";
     for(const [key,value] of Object.entries({bg:opt.bg,fg:opt.fg,muted:opt.muted,accent:opt.accent,scale:opt.scale}))
@@ -131,6 +131,7 @@
     else if(record)status=tr("Données anciennes ou invalides","Stale or invalid data");
     get("status").textContent=status;
     const graphVisible=current&&opt.graph&&!compact;
+    root.dataset.graph=graphVisible?"on":"off";
     get("chartPanel").hidden=!graphVisible;
     if(!graphVisible){get("graph").width=0;get("graph").height=0;return;}
     const points=historyPoints(data,opt), minutes=(points.at(-1).timestamp-points[0].timestamp)/60000;
@@ -147,6 +148,7 @@
       // A dense tile must never sacrifice the reading or status for the graph.
       if(get("plot").getBoundingClientRect().height<24){
         root.dataset.layout="compact";
+        root.dataset.graph="off";
         get("chartPanel").hidden=true;
         get("graph").width=0;get("graph").height=0;
       }else chart(points,opt);

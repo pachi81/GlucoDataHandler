@@ -3,7 +3,7 @@
   "id": "glucobox",
   "name": "GlucoBox",
   "description": "Customizable glucose display with trend and history from GlucoBox. Supplementary display only.",
-  "version": "0.4.0-alpha",
+  "version": "0.4.1-alpha",
   "author": "GlucoBox contributors (based on Michael Pach's GlucoDataHandler)",
   "license": "MIT",
   "homepage": "https://github.com/Mikael57fr/phonebox-glucobox",
