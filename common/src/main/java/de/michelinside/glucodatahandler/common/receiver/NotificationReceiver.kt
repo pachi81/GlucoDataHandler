@@ -1,5 +1,6 @@
 package de.michelinside.glucodatahandler.common.receiver
 
+import android.app.Notification
 import android.content.ComponentName
 import android.content.Context
 import android.content.SharedPreferences
@@ -35,17 +36,21 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
     private var lastIobNotificationTime = 0L
     private var updateOnlyChangedValue = false
     private var lastValue = Float.NaN
-    private var waitForAdditionalNotification: Thread? = null
+    private var waitForAdditionalNotification: Handler? = null
+    private var waitForAdditionalNotificationRunnable: Runnable? = null
     private var multiValueNotificationPackage: String? = null  // notification updates several times within 0s for new values
     private var onGoingNotificationPackage = ""
     private var lastValueChanged = false
-    private var waitForAdditionalIobNotification: Thread? = null
+    private var waitForAdditionalIobNotification: Handler? = null
+    private var waitForAdditionalIobNotificationRunnable: Runnable? = null
+    private var waitForManualCheckNotification: Handler? = null
+    private var waitForManualCheckNotificationRunnable: Runnable? = null
     private val trendRegex = "([→↗↑↘↓⇈⇊])".toRegex()
     private val receivedNotifications = mutableListOf<StatusBarNotification>()
     private val intervalCheckTimeSpan = 10 // seconds -> from interval-timespan until interval+timespan
     private var isOutOfSync = true  // initially out of sync to accept first notifications
     private val minNotificationInterval = 2 // seconds -> minimum interval between notifications in out-of-sync mode
-
+    private var lastValueNotificationKey: String? = null
 
     companion object {
         private val LOG_ID = "GDH.NotificationReceiver"
@@ -188,79 +193,93 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
         return LOG_ID
     }
 
-    private fun isWaitThreadActive(): Boolean {
-        return waitForAdditionalNotification != null && waitForAdditionalNotification!!.isAlive
-    }
-
     private fun startWaitThread(sbn: StatusBarNotification, waitTime: Long = 3000) {
         stopWaitThread()
         receivedNotifications.add(sbn)
         Log.i(LOG_ID, "Start wait thread for $waitTime ms")
-        waitForAdditionalNotification = Thread {
-            try {
-                Thread.sleep(waitTime)
-                // no additional notification, parse this one
-                Handler(applicationContext.mainLooper).post {
-                    parseValueNotificationList(receivedNotifications)
-                    receivedNotifications.clear()
-                }
-            } catch (_: InterruptedException) {
-                Log.d(LOG_ID, "Wait thread interrupted")
-            } catch (exc: Exception) {
-                Log.e(LOG_ID, "Exception in delay thread: " + exc.toString())
-            }
+        val handler = Handler(applicationContext.mainLooper)
+        val runnable = Runnable {
+            Log.d(LOG_ID,"Wait thread timed out parsing last notifications")
+            waitForAdditionalNotificationRunnable = null
+            parseValueNotificationList(receivedNotifications)
+            receivedNotifications.clear()
         }
-        waitForAdditionalNotification!!.start()
+        waitForAdditionalNotificationRunnable = runnable
+        waitForAdditionalNotification = handler
+        handler.postDelayed(runnable, waitTime)
     }
 
     private fun stopWaitThread() {
-        Log.v(LOG_ID, "Stop wait thread for $waitForAdditionalNotification")
-        if (isWaitThreadActive() && waitForAdditionalNotification!!.id != Thread.currentThread().id )
-        {
+        if (waitForAdditionalNotificationRunnable != null) {
             Log.d(LOG_ID, "Stop running wait thread!")
-            waitForAdditionalNotification!!.interrupt()
-            while(waitForAdditionalNotification!!.isAlive)
-                Thread.sleep(1)
-            Log.i(LOG_ID, "Wait thread stopped!")
+            waitForAdditionalNotification?.removeCallbacks(waitForAdditionalNotificationRunnable!!)
+            waitForAdditionalNotificationRunnable = null
             waitForAdditionalNotification = null
+            Log.i(LOG_ID, "Wait thread stopped!")
         }
-    }
-
-    private fun isIobWaitThreadActive(): Boolean {
-        return waitForAdditionalIobNotification != null && waitForAdditionalIobNotification!!.isAlive
     }
 
     private fun startIobWaitThread(sbn: StatusBarNotification, waitTime: Long = 1000) {
         stopIobWaitThread()
         Log.i(LOG_ID, "Start IOB wait thread for $waitTime ms")
-        waitForAdditionalIobNotification = Thread {
-            try {
-                Thread.sleep(waitTime)
-                // no additional notification, parse this one
-                Handler(applicationContext.mainLooper).post {
-                    val diffTime = (sbn.postTime - ReceiveData.iobCobTime)/1000 // in seconds
-                    Log.i(LOG_ID, "Handle wait IOB notification - diff: $diffTime")
-                    parseIobCobValue(sbn)
-                }
-            } catch (_: InterruptedException) {
-                Log.d(LOG_ID, "IOB wait thread interrupted")
-            } catch (exc: Exception) {
-                Log.e(LOG_ID, "Exception in delay IOB thread: " + exc.toString())
-            }
+        val handler = Handler(applicationContext.mainLooper)
+        val runnable = Runnable {
+            waitForAdditionalIobNotificationRunnable = null
+            val diffTime = (sbn.postTime - ReceiveData.iobCobTime)/1000 // in seconds
+            Log.i(LOG_ID, "Handle wait IOB notification - diff: $diffTime")
+            parseIobCobValue(sbn)
         }
-        waitForAdditionalIobNotification!!.start()
+        waitForAdditionalIobNotificationRunnable = runnable
+        waitForAdditionalIobNotification = handler
+        handler.postDelayed(runnable, waitTime)
     }
 
     private fun stopIobWaitThread() {
-        Log.v(LOG_ID, "Stop IOB wait thread for $waitForAdditionalIobNotification")
-        if (isIobWaitThreadActive() && waitForAdditionalIobNotification!!.id != Thread.currentThread().id )
-        {
+        if (waitForAdditionalIobNotificationRunnable != null) {
             Log.d(LOG_ID, "Stop running IOB wait thread!")
-            waitForAdditionalIobNotification!!.interrupt()
-            while(waitForAdditionalIobNotification!!.isAlive)
-                Thread.sleep(1)
-            Log.i(LOG_ID, "IOB wait thread stopped!")
+            waitForAdditionalIobNotification?.removeCallbacks(waitForAdditionalIobNotificationRunnable!!)
+            waitForAdditionalIobNotificationRunnable = null
             waitForAdditionalIobNotification = null
+            Log.i(LOG_ID, "IOB wait thread stopped!")
+        }
+    }
+
+    private fun checkNotificationManual() {
+        if(lastValueNotificationKey.isNullOrEmpty())
+            return
+        getActiveNotifications(arrayOf(lastValueNotificationKey)).forEach { sbn ->
+            Log.i(LOG_ID, "Checking active notification for key $lastValueNotificationKey")
+            val sharedPref = applicationContext.getSharedPreferences(Constants.SHARED_PREF_TAG, MODE_PRIVATE)
+            if (validGlucoseNotification(sbn, sharedPref)) {
+                parseValue(sbn)
+                return@forEach
+            }
+        }
+
+    }
+
+    private fun startWaitManualCheckThread(waitTime: Long = 2000) {
+        stopWaitManualThread()
+        Log.i(LOG_ID, "Start wait manual check thread for $waitTime ms with key $lastValueNotificationKey")
+        if(lastValueNotificationKey.isNullOrEmpty())
+            return
+        val handler = Handler(applicationContext.mainLooper)
+        val runnable = Runnable {
+            waitForManualCheckNotificationRunnable = null
+            checkNotificationManual()
+        }
+        waitForManualCheckNotificationRunnable = runnable
+        waitForManualCheckNotification = handler
+        handler.postDelayed(runnable, waitTime)
+    }
+
+    private fun stopWaitManualThread() {
+        if (waitForManualCheckNotificationRunnable != null) {
+            Log.d(LOG_ID, "Stop running wait manual check thread!")
+            waitForManualCheckNotification?.removeCallbacks(waitForManualCheckNotificationRunnable!!)
+            waitForManualCheckNotificationRunnable = null
+            waitForManualCheckNotification = null
+            Log.i(LOG_ID, "IOB wait thread stopped!")
         }
     }
 
@@ -285,6 +304,8 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
             return true
         if(packageName.lowercase().startsWith("com.isens.csair"))  // Caresense Air
             return true
+        if(packageName.lowercase().startsWith("com.diabeloop.dblg2"))  // DBLG2
+            return true
 
         if(onGoingNotificationPackage == packageName)
             return true
@@ -299,6 +320,8 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
         if(packageName.lowercase().startsWith("com.signos."))  // Signos (uses Dexcom Sensor)
             return true
         if(packageName.lowercase().startsWith("com.isens.csair"))  // Caresense Air
+            return true
+        if(packageName.lowercase().startsWith("com.diabeloop.dblg2"))  // DBLG2
             return true
         return false
     }
@@ -339,6 +362,8 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
         if(packageName.lowercase().startsWith("com.sinocare.ican.health"))
             return false
         if(packageName.lowercase().startsWith("com.microtech.aidexx.diaexport."))
+            return false
+        if(packageName.lowercase().startsWith("com.diabeloop.dblg2"))  // DBLG2
             return false
         return sharedPref.getBoolean(Constants.SHARED_PREF_SOURCE_NOTIFICATION_READER_VALUE_WITH_UNIT, false)
     }
@@ -391,7 +416,21 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
                 return true
             }
         }
-
+        if(packageName.lowercase().startsWith("com.diabeloop.dblg2")) { // DBLG2
+            /*
+            DBLG2 has a foreground notification, which is triggered every 5 minutes.
+            The value notification is only triggered, if the value has been changed,
+            so this notification is used to trigger the check of the notification manually
+             */
+            val extras = sbn.notification?.extras
+            val title: String? = extras?.getCharSequence("android.title")?.toString()
+            val text = extras?.getCharSequence("android.text")?.toString()
+            if(!title.isNullOrEmpty() && !text.isNullOrEmpty()) {
+                Log.i(LOG_ID, "DBGL2 foreground notification updated with title '${title}' and text '${text}' at ${Utils.getUiTimeStamp(sbn.postTime)} -> ignore and wait for next value notification")
+                startWaitManualCheckThread()  // wait for the next notification, which should contain the value, otherwise poll manually
+                return true
+            }
+        }
         return false
     }
 
@@ -417,6 +456,9 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
 
     private fun validGlucoseNotification(sbn: StatusBarNotification, sharedPref: SharedPreferences): Boolean {
         if (sbn.packageName == sharedPref.getString(Constants.SHARED_PREF_SOURCE_NOTIFICATION_READER_APP, "")) {
+            if(lastValueNotificationKey == sbn.key) {
+                stopWaitManualThread()
+            }
             updateOnlyChangedValue = false
             val minDiff = 50
             val diffValueTime = (sbn.postTime - ReceiveData.time)/1000 // in seconds
@@ -429,13 +471,15 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
             if(isSpecialNotification(sbn))
                 return false
             val interval = getInterval(sbn.packageName, sharedPref)
+            val intervalTimeSec = interval * 60
 
             // Handle out-of-sync mode: accept all notifications with minimum interval, regardless of value changes
             if(isOutOfSync && interval >= 3) {
                 Log.i(LOG_ID, "Out of sync mode active - checking minimum interval of ${minNotificationInterval}s (diff: $diffNotifyTime)")
                 if(diffNotifyTime >= minNotificationInterval) {
                     // In out-of-sync mode, ignore duplicate values like in normal mode
-                    updateOnlyChangedValue = true
+                    updateOnlyChangedValue = diffValueTime<=(intervalTimeSec-intervalCheckTimeSpan)
+                    Log.d(LOG_ID, "Trigger notification check in out of sync mode after ${diffValueTime}s - updateOnlyChangedValue: $updateOnlyChangedValue")
                     return true
                 }
                 Log.i(LOG_ID, "Ignoring notification - minimum interval not reached")
@@ -448,7 +492,6 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
                 stopWaitThread()
 
                 // Check if out-of-sync should be activated: time jump > interval + 1 minute
-                val intervalTimeSec = interval * 60
                 val outOfSyncThreshold = intervalTimeSec + 60
                 if(diffValueTime > outOfSyncThreshold) {
                     Log.i(LOG_ID, "Activating out-of-sync mode! Time jump detected: $diffValueTime > $outOfSyncThreshold")
@@ -533,6 +576,10 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
                     Log.d(LOG_ID, "New notification posted from ${sbn.packageName} - ongoing: ${sbn.isOngoing} (flags: ${sbn.notification?.flags}, prio: ${sbn.notification?.priority}, id=${sbn.id}, tag=${sbn.tag}, channel=${sbn.notification.channelId}, key=${sbn.key}) - posted: ${Utils.getUiTimeStamp(sbn.postTime)} (${sbn.postTime}) - when ${Utils.getUiTimeStamp(sbn.notification.`when`)} (${sbn.notification.`when`})")
                     if(sbn.packageName == applicationContext.packageName)
                         return  // ignore notification from own app
+                    if(sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) {
+                        Log.d(LOG_ID, "Ignoring Android group summary notifications")
+                        return // ignoring system grouped notifications
+                    }
                     val sharedPref = applicationContext.getSharedPreferences(Constants.SHARED_PREF_TAG, MODE_PRIVATE)
                     if (validGlucoseNotification(sbn, sharedPref)) {
                         parseValue(sbn)
@@ -870,6 +917,7 @@ class NotificationReceiver : NotificationListenerService(), NamedReceiver {
             receivedNotifications.clear()
             lastValueChanged = lastValue != glucoseValue
             lastNewValueTime = sbn.postTime
+            lastValueNotificationKey = sbn.key
             lastValue = glucoseValue
             val glucoExtras = Bundle()
             glucoExtras.putString(ReceiveData.SERIAL, PackageUtils.getAppName(applicationContext, sbn.packageName))
