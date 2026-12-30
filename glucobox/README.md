@@ -1,8 +1,25 @@
-# GlucoBox — prototype 0.1.0-alpha
+# GlucoBox — prototype 0.2.0-alpha
 
-**Prototype expérimental, affichage uniquement.** Ne pas utiliser pour calculer des doses ou prendre des décisions médicales. Conserver Dexcom Follow/G7 et leurs alertes. Non testé avec un compte réel ni sur un appareil PhoneBox réel.
+**Prototype expérimental, affichage uniquement.** Ne pas utiliser pour calculer des doses ou prendre des décisions médicales. Conserver Dexcom Follow/G7 et leurs alertes. Le connecteur CLI Dexcom et le graphique du widget ont été testés sur le PC et la tablette du mainteneur. La nouvelle interface et le chiffrement DPAPI n'ont pas encore été testés sur Windows.
 
-## Démarrage avec données fictives (Windows)
+
+## Nouveau : interface Windows (version 0.2)
+
+1. Arrêter l'ancien programme compagnon (Ctrl+C). Ne pas lancer deux connecteurs simultanément.
+2. Extraire l'archive dans un dossier **local et stable**, par exemple `C:\GlucoBox` (éviter un dossier synchronisé ou temporaire).
+3. Double-cliquer sur `Lancer-GlucoBox.cmd` (Python 3.10+ avec Tkinter nécessaire), ou lancer `py -3 gui.py`.
+4. Garder le widget déjà installé : le protocole de données et son ZIP ne changent pas.
+5. Pour le test, choisir Démo et le port local 8765, puis « Enregistrer et démarrer ». Dans PhoneBox, sélectionner *Synthetic demo*.
+6. Ensuite choisir Dexcom Share dans GlucoBox, région eu (hors US/JP), saisir le compte propriétaire et son mot de passe, et choisir *Live* dans PhoneBox.
+7. Cocher « Mémoriser les identifiants » si souhaité. Le chiffrement Windows DPAPI est lié à l'utilisateur courant ; un programme exécuté avec le même compte Windows peut aussi déchiffrer les identifiants. Aucun identifiant n’est écrit en clair ni placé dans la commande de démarrage.
+8. Pour démarrer à l'ouverture de session, cocher l'option et enregistrer. L’entrée `GlucoBox` est ajoutée dans `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. Elle lance l'interface réduite avec les paramètres mémorisés. Décocher puis enregistrer pour retirer cette entrée. Les options restent désactivées tant que la transmission est active : cliquer sur Arrêter avant de modifier.
+9. Réduire la fenêtre pour garder la transmission active. La fermer arrête le connecteur. Le worker tente de retirer aussitôt la valeur du widget ; lors d'une fermeture forcée le TTL limite la durée du dernier push.
+
+Les paramètres sont stockés sous `%LOCALAPPDATA%\GlucoBox\settings.json`. Décocher la mémorisation puis enregistrer en mode live pour supprimer les identifiants protégés. En mode démo aucun identifiant n'est envoyé à Dexcom, même si des identifiants restent mémorisés pour un retour au mode réel. GlucoBox n'écrit pas de journal contenant les glycémies ou identifiants. PhoneBox peut cependant conserver les valeurs poussées.
+
+Pas encore d'exécutable autonome ni d'installateur définitif. Les autres fournisseurs nécessitent des tests réels séparés ; LibreLinkUp ne sera pas présenté comme compatible avant validation.
+
+## Démarrage en ligne de commande avec données fictives (Windows)
 
 Prérequis : Python 3.10+ disponible avec `py -3` et PhoneBox agent + application Android compatibles plugins API 1 (fonctionnalité introduite en 0.11.5 ; compatibilité non encore vérifiée sur l'installation utilisateur). 
 
@@ -44,7 +61,7 @@ Cela retire la valeur poussée du panneau ; cela ne garantit pas la purge d'éve
     python -m unittest discover -s tests -v
     node tests/test_widget.js
 
-Prochaines étapes : essai réel contrôlé, emballage Windows (C#/.NET à décider), configuration sécurisée persistante, sources supplémentaires et validation sur tablette. L'affichage ne réalise aucun traitement médical ni calcul d'insuline.
+Prochaines étapes : tester la GUI, DPAPI et le démarrage automatique sur Windows ; préparer l'exécutable et l'installateur autonomes ; valider les autres sources avec des volontaires. L'affichage ne réalise aucun traitement médical ni calcul d'insuline.
 
 ## Origine et licences
 
