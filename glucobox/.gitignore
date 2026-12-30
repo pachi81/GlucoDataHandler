@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+glucobox-plugin.zip
+.env
+local.properties

@@ -1,0 +1,30 @@
+{
+  "api": 1,
+  "id": "glucobox",
+  "name": "GlucoBox",
+  "description": "Supplementary glucose display from the GlucoBox desktop bridge. Not for treatment or alarms.",
+  "version": "0.1.0-alpha",
+  "author": "GlucoBox contributors (based on Michael Pach's GlucoDataHandler)",
+  "license": "MIT",
+  "homepage": "https://github.com/Mikael57fr/phonebox-glucobox",
+  "minPhoneBox": "0.11.5",
+  "icon": "icon.png",
+  "reads": {"push": ["glucobox.live", "glucobox.demo"], "state": []},
+  "locales": [],
+  "widgets": [
+    {
+      "id": "glucose",
+      "name": "Glucose / Glycémie",
+      "desc": "Latest reading, trend, time and history",
+      "html": "glucose.html",
+      "css": ["glucose.css"],
+      "js": ["glucose.js"],
+      "w": 4, "h": 3, "minW": 2, "minH": 2,
+      "options": [
+        {"key":"source","label":"Data source","type":"select","default":"glucobox.live","choices":[["glucobox.live","Live"],["glucobox.demo","Synthetic demo"]]},
+        {"key":"unit","label":"Unit","type":"select","default":"mgdl","choices":[["mgdl","mg/dL"],["mmol","mmol/L"]]},
+        {"key":"showGraph","label":"Show graph","type":"bool","default":true}
+      ]
+    }
+  ]
+}

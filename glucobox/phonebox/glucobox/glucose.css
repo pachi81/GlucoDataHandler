@@ -1,0 +1,12 @@
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;color:#e8edf5;font-family:system-ui,sans-serif}
+.gluco{height:100%;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px 12px;overflow:hidden;background:#141a26;border-radius:12px}
+header{display:flex;align-items:center;justify-content:space-between;font-size:clamp(10px,4.7vw,15px);color:#bfcbdb}
+#demo{font-weight:700;color:#f4c27a;font-size:11px}
+.reading{display:flex;align-items:baseline;gap:7px;white-space:nowrap;line-height:1}
+#value{font-size:clamp(22px,18vw,64px);font-variant-numeric:tabular-nums}
+#arrow{font-size:clamp(16px,11vw,36px);color:#9bc9ff}
+#unit{font-size:clamp(9px,4.5vw,16px);color:#a7b3c5}
+#status{font-size:clamp(9px,4.5vw,13px);color:#a7b3c5;min-height:1.2em;line-height:1.2}
+#graph{flex:1;min-height:16px;width:100%;height:100%;min-width:0}
+[hidden]{display:none!important}
