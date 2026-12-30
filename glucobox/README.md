@@ -1,9 +1,22 @@
-# GlucoBox — prototype 0.3.1-alpha
+# GlucoBox pour PhoneBox — distribution Windows 0.4.1-alpha
 
-**Prototype expérimental, affichage uniquement.** Ne pas utiliser pour calculer des doses ou prendre des décisions médicales. Conserver Dexcom Follow/G7 et leurs alertes. Le connecteur Dexcom, le graphique et l'interface Windows 0.2 ont été testés sur le PC et la tablette du mainteneur. La zone de notification native 0.3.1 et LibreLinkUp ne sont pas encore validés en conditions réelles.
+**Prototype expérimental, affichage uniquement.** Ne pas utiliser pour calculer des doses ou prendre des décisions médicales. Conserver Dexcom Follow/G7 et leurs alertes. Le connecteur Dexcom, le graphique et l'interface Windows 0.2 ont été testés sur le PC et la tablette du mainteneur. La zone de notification native 0.3.1 et le widget 0.4.1 ont été testés par le mainteneur. LibreLinkUp reste à valider sur un compte réel.
 
 
-## Interface Windows (version 0.3.1)
+## Installation Windows x64
+
+1. Dans [GitHub Actions](https://github.com/Mikael57fr/phonebox-glucobox/actions), ouvrir la dernière exécution réussie de **GlucoBox Windows** sur la branche `phonebox`. Télécharger et extraire l’archive **GlucoBox-Windows-x64**. Ces artefacts de test sont conservés 30 jours au maximum et nécessitent une connexion GitHub.
+2. Pour une mise à jour, quitter le compagnon via son icône près de l’horloge. Lancer `GlucoBox-Setup.exe`. Le paquet inclut Python et s’installe pour l’utilisateur courant. Le programme et l’installateur sont non signés. Les empreintes SHA-256 sont fournies dans `SHA256SUMS.txt`.
+3. Sur une première installation, importer `glucobox-plugin.zip` depuis les paramètres Plugins de PhoneBox, vérifier les autorisations et activer le plugin. Le dossier du ZIP est proposé en fin d’installation et accessible via le menu Démarrer → GlucoBox → Plugin PhoneBox. Si le widget 0.4.1 est déjà présent, le conserver.
+4. Démarrer GlucoBox, choisir la source et le port puis cliquer sur Enregistrer et démarrer. Dans PhoneBox, ajouter le widget Glycémie et faire correspondre la source réelle ou fictive.
+
+Le compagnon conserve sa version **0.3.1-alpha** et le widget sa version **0.4.1-alpha**. Le programme réutilise le profil Windows courant. Une entrée de démarrage GlucoBox existante avec `--autostart` est transférée vers l’exécutable installé. La désinstallation retire cette entrée si elle pointe vers l’exécutable installé. Elle conserve les réglages et éventuels identifiants chiffrés dans `%LOCALAPPDATA%\GlucoBox`, ainsi que le plugin importé dans PhoneBox. Supprimer séparément ces éléments si nécessaire.
+
+## Compilation Windows x64
+
+Depuis le dossier `glucobox`, exécuter `./packaging/build.ps1` avec PowerShell, Python 3.13 x64 et Tk, Node.js 22 et Inno Setup 6 installés. Le script teste les sources, crée un environnement virtuel et génère le dossier `release`. GitHub Actions contrôle également l’installation silencieuse, le lancement, la fermeture vers la zone de notification et la désinstallation dans une machine éphémère. Aucun compte de santé réel n’est utilisé.
+
+## Lancement depuis les sources (développement)
 
 1. Arrêter l'ancien programme compagnon (fermer la version 0.2, ou Ctrl+C en mode console). Ne pas lancer deux connecteurs simultanément.
 2. Extraire l'archive dans un dossier **local et stable**, par exemple `C:\GlucoBox` (éviter un dossier synchronisé ou temporaire).
@@ -17,7 +30,7 @@
 
 Les paramètres sont stockés sous `%LOCALAPPDATA%\GlucoBox\settings.json`. Décocher la mémorisation puis enregistrer en mode live pour supprimer les identifiants protégés. En mode démo aucun identifiant n'est envoyé à Dexcom, même si des identifiants restent mémorisés pour un retour au mode réel. GlucoBox n'écrit pas de journal contenant les glycémies ou identifiants. PhoneBox peut cependant conserver les valeurs poussées.
 
-Pas encore d'exécutable autonome ni d'installateur définitif. LibreLinkUp est expérimental, les autres fournisseurs nécessitent des tests réels séparés.
+LibreLinkUp est expérimental, les autres fournisseurs nécessitent des tests réels séparés.
 
 ## Widget 0.4.1-alpha (compatible avec le compagnon Windows 0.3.1)
 
@@ -74,14 +87,14 @@ Cela retire la valeur poussée du panneau ; cela ne garantit pas la purge d'éve
 
 ## Développement
 
-- `bridge.py` : adaptation Python standard library du connecteur Dexcom de GDH (prototype sans installateur, aucune dépendance Python externe).
+- `bridge.py` : adaptation Python standard library du connecteur Dexcom de GDH (aucune dépendance Python externe).
 - `phonebox/glucobox/` : widget HTML/CSS/JS conforme au manifeste API 1 ; icône GDH réutilisée temporairement depuis le dépôt original, pas une nouvelle identité visuelle.
 - `tests/` : tests unitaires avec données synthétiques et requêtes simulées.
 
     python -m unittest discover -s tests -v
     node tests/test_widget.js
 
-Prochaines étapes : tester le tray et LibreLinkUp sur Windows ; préparer l'exécutable et l'installateur autonomes ; valider les autres sources avec des volontaires. L'affichage ne réalise aucun traitement médical ni calcul d'insuline.
+Prochaines étapes : tester LibreLinkUp avec des volontaires et vérifier la mise à jour sur un poste existant. L'affichage ne réalise aucun traitement médical ni calcul d'insuline.
 
 ## Origine et licences
 
