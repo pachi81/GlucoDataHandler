@@ -3,7 +3,7 @@
   "id": "glucobox",
   "name": "GlucoBox",
   "description": "Supplementary glucose display from the GlucoBox desktop bridge. Not for treatment or alarms.",
-  "version": "0.1.0-alpha",
+  "version": "0.3.0-alpha",
   "author": "GlucoBox contributors (based on Michael Pach's GlucoDataHandler)",
   "license": "MIT",
   "homepage": "https://github.com/Mikael57fr/phonebox-glucobox",

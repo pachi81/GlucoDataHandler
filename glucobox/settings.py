@@ -28,16 +28,22 @@ class Config:
     password: str = field(default="", repr=False)
     remember: bool = False
     auto_start: bool = False
+    provider: str = "dexcom"
+    patient_id: str = field(default="", repr=False)
 
     def validate(self):
         if type(self.demo) is not bool or type(self.remember) is not bool or type(self.auto_start) is not bool:
             raise SettingsError("Options invalides.")
         if self.region not in REGIONS or type(self.port) is not int or not 1 <= self.port <= 65535:
             raise SettingsError("Région ou port local invalide.")
+        if self.provider not in ("dexcom","libre") or not isinstance(self.patient_id,str):
+            raise SettingsError("Source ou profil invalide.")
         if not isinstance(self.account, str) or not isinstance(self.password, str):
             raise SettingsError("Identifiants invalides.")
         if not self.demo and (not self.account.strip() or not self.password):
-            raise SettingsError("Renseignez le compte Dexcom propriétaire et le mot de passe.")
+            raise SettingsError("Renseignez le compte de la source choisie et son mot de passe.")
+        if not self.demo and self.provider=="libre" and not self.patient_id:
+            raise SettingsError("Recherchez puis sélectionnez explicitement le profil LibreLinkUp.")
         if self.auto_start and not self.demo and not self.remember:
             raise SettingsError("Le démarrage automatique nécessite de mémoriser les identifiants.")
         return self
@@ -90,8 +96,11 @@ def _dpapi(data, decrypt=False):
             kernel.LocalFree(ctypes.cast(out.pbData, ctypes.c_void_p))
 
 
-def protect_credentials(account, password):
-    raw = json.dumps({"account": account, "password": password}, ensure_ascii=False).encode("utf-8")
+def protect_credentials(account, password, patient_id=""):
+    values={"account": account, "password": password}
+    if patient_id:
+        values["patient_id"]=patient_id
+    raw = json.dumps(values, ensure_ascii=False).encode("utf-8")
     return base64.b64encode(_dpapi(raw)).decode("ascii")
 
 
@@ -99,9 +108,10 @@ def unprotect_credentials(blob):
     try:
         value = json.loads(_dpapi(base64.b64decode(blob, validate=True), decrypt=True))
         account, password = value["account"], value["password"]
-        if not isinstance(account, str) or not isinstance(password, str):
+        patient_id=value.get("patient_id","")
+        if not isinstance(account, str) or not isinstance(password, str) or not isinstance(patient_id,str):
             raise ValueError
-        return account, password
+        return account, password, patient_id
     except (ValueError, KeyError, TypeError) as exc:
         raise SettingsError("Identifiants enregistrés illisibles.") from None
 
@@ -114,12 +124,12 @@ def load_config(path=None):
         raw = json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(raw, dict) or raw.get("version") != 1:
             raise ValueError
-        account, password = unprotect_credentials(raw["credentials"]) if raw.get("credentials") else ("", "")
+        account, password, patient_id = unprotect_credentials(raw["credentials"]) if raw.get("credentials") else ("", "", "")
         result = Config(raw["demo"], raw["region"], raw["port"], account, password,
-                        bool(raw.get("credentials")), raw.get("auto_start", False))
+                        bool(raw.get("credentials")), raw.get("auto_start", False),raw.get("provider","dexcom"),patient_id)
         # Live mode without saved credentials is valid on load; user must enter them.
         if (type(result.demo) is not bool or type(result.auto_start) is not bool
-                or result.region not in REGIONS or type(result.port) is not int or not 1 <= result.port <= 65535):
+                or result.provider not in ("dexcom","libre") or result.region not in REGIONS or type(result.port) is not int or not 1 <= result.port <= 65535):
             raise ValueError
         if result.auto_start and not result.demo and not result.remember:
             raise ValueError
@@ -132,9 +142,9 @@ def save_config(config, path=None):
     config.validate()
     path = Path(path) if path is not None else config_dir() / "settings.json"
     serial = {"version":1,"demo":config.demo,"region":config.region,"port":config.port,
-              "auto_start":config.auto_start}
+              "auto_start":config.auto_start,"provider":config.provider}
     if config.remember and config.account and config.password:
-        serial["credentials"] = protect_credentials(config.account, config.password)
+        serial["credentials"] = protect_credentials(config.account, config.password,config.patient_id if config.provider=="libre" else "")
     path.parent.mkdir(parents=True, exist_ok=True)
     name = None
     try:

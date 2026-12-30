@@ -1,27 +1,36 @@
-# GlucoBox — prototype 0.2.0-alpha
+# GlucoBox — prototype 0.3.0-alpha
 
-**Prototype expérimental, affichage uniquement.** Ne pas utiliser pour calculer des doses ou prendre des décisions médicales. Conserver Dexcom Follow/G7 et leurs alertes. Le connecteur CLI Dexcom et le graphique du widget ont été testés sur le PC et la tablette du mainteneur. La nouvelle interface et le chiffrement DPAPI n'ont pas encore été testés sur Windows.
+**Prototype expérimental, affichage uniquement.** Ne pas utiliser pour calculer des doses ou prendre des décisions médicales. Conserver Dexcom Follow/G7 et leurs alertes. Le connecteur Dexcom, le graphique et l'interface Windows 0.2 ont été testés sur le PC et la tablette du mainteneur. La zone de notification 0.3 et LibreLinkUp ne sont pas encore validés en conditions réelles.
 
 
-## Nouveau : interface Windows (version 0.2)
+## Interface Windows (version 0.3)
 
-1. Arrêter l'ancien programme compagnon (Ctrl+C). Ne pas lancer deux connecteurs simultanément.
+1. Arrêter l'ancien programme compagnon (fermer la version 0.2, ou Ctrl+C en mode console). Ne pas lancer deux connecteurs simultanément.
 2. Extraire l'archive dans un dossier **local et stable**, par exemple `C:\GlucoBox` (éviter un dossier synchronisé ou temporaire).
-3. Double-cliquer sur `Lancer-GlucoBox.cmd` (Python 3.10+ avec Tkinter nécessaire), ou lancer `py -3 gui.py`.
-4. Garder le widget déjà installé : le protocole de données et son ZIP ne changent pas.
+3. Installer une fois les dépendances de la zone de notification en double-cliquant sur `Installer-dependances.cmd` (Python 3.10+ avec Tkinter nécessaire), puis double-cliquer sur `Lancer-GlucoBox.cmd`. En PowerShell : `py -3 -m pip install -r requirements.txt`, puis `py -3 gui.py`.
+4. Le widget déjà installé fonctionne avec la nouvelle interface. Importer le nouveau `glucobox-plugin.zip` uniquement si souhaité pour afficher le nom du fournisseur à côté de la glycémie. Le protocole est compatible.
 5. Pour le test, choisir Démo et le port local 8765, puis « Enregistrer et démarrer ». Dans PhoneBox, sélectionner *Synthetic demo*.
 6. Ensuite choisir Dexcom Share dans GlucoBox, région eu (hors US/JP), saisir le compte propriétaire et son mot de passe, et choisir *Live* dans PhoneBox.
 7. Cocher « Mémoriser les identifiants » si souhaité. Le chiffrement Windows DPAPI est lié à l'utilisateur courant ; un programme exécuté avec le même compte Windows peut aussi déchiffrer les identifiants. Aucun identifiant n’est écrit en clair ni placé dans la commande de démarrage.
 8. Pour démarrer à l'ouverture de session, cocher l'option et enregistrer. L’entrée `GlucoBox` est ajoutée dans `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. Elle lance l'interface réduite avec les paramètres mémorisés. Décocher puis enregistrer pour retirer cette entrée. Les options restent désactivées tant que la transmission est active : cliquer sur Arrêter avant de modifier.
-9. Réduire la fenêtre pour garder la transmission active. La fermer arrête le connecteur. Le worker tente de retirer aussitôt la valeur du widget ; lors d'une fermeture forcée le TTL limite la durée du dernier push.
+9. Réduire ou fermer la fenêtre avec la croix : GlucoBox se range dans la zone de notification Windows, avec l'icône GDH. Clic sur l'icône pour rouvrir ; clic droit → Quitter pour arrêter réellement. Si le tray ne fonctionne pas, la fenêtre reste accessible et la fermeture conserve le comportement précédent. Le worker tente d'effacer la mesure lors d'un arrêt normal ; en cas d'arrêt forcé le TTL limite la durée du dernier push.
 
 Les paramètres sont stockés sous `%LOCALAPPDATA%\GlucoBox\settings.json`. Décocher la mémorisation puis enregistrer en mode live pour supprimer les identifiants protégés. En mode démo aucun identifiant n'est envoyé à Dexcom, même si des identifiants restent mémorisés pour un retour au mode réel. GlucoBox n'écrit pas de journal contenant les glycémies ou identifiants. PhoneBox peut cependant conserver les valeurs poussées.
 
-Pas encore d'exécutable autonome ni d'installateur définitif. Les autres fournisseurs nécessitent des tests réels séparés ; LibreLinkUp ne sera pas présenté comme compatible avant validation.
+Pas encore d'exécutable autonome ni d'installateur définitif. LibreLinkUp est expérimental, les autres fournisseurs nécessitent des tests réels séparés.
+
+## FreeStyle Libre / LibreLinkUp (beta, non validé en réel)
+
+- Choisir *FreeStyle Libre (beta)* dans l'interface, entrer les identifiants **LibreLinkUp** avec partage autorisé, puis cliquer sur Rechercher.
+- Sélectionner explicitement le profil à afficher, même si un seul profil est disponible. La correspondance avec son identifiant est contrôlée avant chaque lecture. Si le profil n'est plus accessible ou n'est pas cohérent, aucune valeur n'est affichée.
+- Cliquer sur Enregistrer et démarrer. Les identifiants et l'identifiant du profil peuvent être mémorisés sous protection DPAPI. Changer de fournisseur efface les champs de l'autre fournisseur avant toute nouvelle connexion.
+- Les noms et identifiants des profils restent locaux. Seules les mesures et la source sont poussées vers PhoneBox. LibreLinkUp contacte `api.libreview.io` et, selon la réponse du service, `api-<region>.libreview.io` en HTTPS, toutes les cinq minutes. Aucun autre domaine n'est autorisé par le client Libre.
+- Si l'API réclame une action ou de nouvelles conditions d'utilisation, l'application officielle LibreLinkUp doit être utilisée. GlucoBox n'accepte aucun accord pour l'utilisateur.
+- La conversion des horodatages et tendances, les régions, les profils et les reconnexions sont testés avec des réponses fictives. **Aucune connexion LibreLinkUp réelle n'a encore été testée.** Ne pas présenter cette source comme validée.
 
 ## Démarrage en ligne de commande avec données fictives (Windows)
 
-Prérequis : Python 3.10+ disponible avec `py -3` et PhoneBox agent + application Android compatibles plugins API 1 (fonctionnalité introduite en 0.11.5 ; compatibilité non encore vérifiée sur l'installation utilisateur). 
+Prérequis : Python 3.10+ disponible avec `py -3` et PhoneBox agent + application Android compatibles plugins API 1 (fonctionnalité introduite en 0.11.5 ; compatibilité confirmée sur l'installation du mainteneur). 
 
 1. Extraire cette archive dans un dossier de travail. Depuis le dépôt source, lancer d'abord `py -3 build.py` pour produire le ZIP installable du plugin.
 2. Côté PC, dans PhoneBox, importer `glucobox-plugin.zip` dans les paramètres Plugins, puis activer le plugin.
@@ -44,7 +53,7 @@ Avec un compte Dexcom propriétaire des mesures (et autorisation appropriée), S
 
 Le programme demande le compte et le mot de passe en console ; ils ne sont ni écrits dans un fichier ni transmis à PhoneBox. La connexion à Dexcom est HTTPS avec validation normale des certificats ; les redirections sont refusées. Identifiants en mémoire du processus jusqu'à son arrêt. Les mesures d'une fenêtre de 3 heures sont transmises à l'agent local, puis à ses écrans appairés. Pas de service tiers ni de télémétrie. PhoneBox peut persister des instantanés ; le push a un TTL de 360 secondes et l'affichage masque les mesures anciennes/invalides, indépendamment du TTL. Ne pas utiliser sur un panel partagé ou dont le contenu ne doit pas montrer ces informations de santé.
 
-Régions : eu (hors US/JP), us, jp. Requêtes de lecture toutes les 5 minutes et reconnexion limitée à une nouvelle tentative lorsque la session est rejetée. Le mode réel n'est pas encore validé contre le service non officiel Dexcom Share. Ne jamais mettre les données personnelles ou identifiants dans le dépôt GitHub.
+Régions : eu (hors US/JP), us, jp. Requêtes de lecture toutes les 5 minutes et reconnexion limitée à une nouvelle tentative lorsque la session est rejetée. Le mode réel Dexcom Share a été confirmé sur l'installation du mainteneur ; ce service non officiel peut évoluer. Ne jamais mettre les données personnelles ou identifiants dans le dépôt GitHub.
 
 Effacement de la dernière valeur live dans PowerShell si souhaité :
 
@@ -61,10 +70,10 @@ Cela retire la valeur poussée du panneau ; cela ne garantit pas la purge d'éve
     python -m unittest discover -s tests -v
     node tests/test_widget.js
 
-Prochaines étapes : tester la GUI, DPAPI et le démarrage automatique sur Windows ; préparer l'exécutable et l'installateur autonomes ; valider les autres sources avec des volontaires. L'affichage ne réalise aucun traitement médical ni calcul d'insuline.
+Prochaines étapes : tester le tray et LibreLinkUp sur Windows ; préparer l'exécutable et l'installateur autonomes ; valider les autres sources avec des volontaires. L'affichage ne réalise aucun traitement médical ni calcul d'insuline.
 
 ## Origine et licences
 
-Adapté de [GlucoDataHandler](https://github.com/pachi81/GlucoDataHandler), commit `3c5715c307e2f20529574dd726d88f29d63009c0` (v2.5.1.1), en particulier `common/src/main/java/de/michelinside/glucodatahandler/common/tasks/DexcomShareSourceTask.kt` et `Constants.kt`. Copyright 2023 Michael Pach, MIT. L'identifiant d'application Dexcom n'est pas fourni dans le fichier de configuration Android versionné : les valeurs publiques de [pydexcom/const.py](https://github.com/gagebenne/pydexcom/blob/main/pydexcom/const.py) sont utilisées (MIT, copyright 2023 Gage Benne). Interfaces Dexcom Share non officielles, susceptibles de changer. Attribution et licences intégrales dans LICENSE.
+Adapté de [GlucoDataHandler](https://github.com/pachi81/GlucoDataHandler), commit `3c5715c307e2f20529574dd726d88f29d63009c0` (v2.5.1.1), en particulier `common/src/main/java/de/michelinside/glucodatahandler/common/tasks/DexcomShareSourceTask.kt`, `LibreLinkSourceTask.kt` et `Constants.kt`. Copyright 2023 Michael Pach, MIT. L'identifiant d'application Dexcom n'est pas fourni dans le fichier de configuration Android versionné : les valeurs publiques de [pydexcom/const.py](https://github.com/gagebenne/pydexcom/blob/main/pydexcom/const.py) sont utilisées (MIT, copyright 2023 Gage Benne). Interfaces Dexcom Share et LibreLinkUp non officielles, susceptibles de changer. Attribution et licences intégrales dans LICENSE.
 
 Documentation PhoneBox : [Plugins API 1](https://github.com/ersinkoc/phonebox/blob/main/docs/PLUGINS-DESIGN.md) et [API Push](https://github.com/ersinkoc/phonebox/blob/main/docs/GUIDE.md#webhooks).

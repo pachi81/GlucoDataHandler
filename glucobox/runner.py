@@ -2,6 +2,7 @@
 import threading
 import time
 import bridge
+from libre import LibreLinkUp
 
 
 class Worker(threading.Thread):
@@ -18,10 +19,11 @@ class Worker(threading.Thread):
 
     def run(self):
         config = self.config
-        client = None if config.demo else bridge.Dexcom(config.account, config.password, config.region)
+        client = None if config.demo else (LibreLinkUp(config.account,config.password,config.patient_id)
+                if config.provider=="libre" else bridge.Dexcom(config.account, config.password, config.region))
         next_read = 0.0
         readings = []
-        source_error = False
+        source_error = ""
         attempted = False
         self.emit("running", "Connexion en cours…")
         try:
@@ -31,16 +33,17 @@ class Worker(threading.Thread):
                     try:
                         readings = (bridge.demo_readings(int(time.time()*1000))
                                     if config.demo else client.readings())
-                        source_error = False
+                        source_error = ""
                     except bridge.SourceError as exc:
                         # Exception strings from bridge.SourceError are sanitized codes.
                         readings = []
-                        source_error = True
+                        source_error = str(exc)
                         self.emit("source_error", str(exc))
                     next_read = time.monotonic() + self.interval
                 if self.stop_event.is_set():
                     break
                 data = bridge.payload(readings, config.demo)
+                data["provider"]="demo" if config.demo else config.provider
                 if source_error:
                     data.update(status="error", latest=None, history=[], delta=None)
                 attempted = True
@@ -49,7 +52,7 @@ class Worker(threading.Thread):
                     if data["status"] == "ok":
                         self.emit("ok", time.strftime("%H:%M:%S"))
                     elif source_error:
-                        self.emit("source_error", "Source indisponible")
+                        self.emit("source_error", source_error if config.provider=="libre" else "Source indisponible")
                     else:
                         self.emit("stale", "Aucune mesure récente")
                     delay = max(0.1, next_read-time.monotonic())
@@ -66,7 +69,7 @@ class Worker(threading.Thread):
             if attempted and self.stop_event.is_set():
                 try:
                     bridge.push(config.port, {"schema":1,"demo":config.demo,"status":"stopped",
-                                "latest":None,"history":[],"delta":None}, config.demo)
+                                "latest":None,"history":[],"delta":None,"provider":"demo" if config.demo else config.provider}, config.demo)
                 except bridge.SourceError:
                     pass
             self.emit("stopped", "Arrêté")

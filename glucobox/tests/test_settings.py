@@ -58,5 +58,23 @@ class SettingsTests(unittest.TestCase):
         self.assertNotEqual(protected,payload)
         self.assertEqual(settings._dpapi(protected,decrypt=True),payload)
 
+class LibreSettingsTests(unittest.TestCase):
+    def test_explicit_patient_required(self):
+        with self.assertRaises(settings.SettingsError):
+            settings.Config(False,"eu",8765,"test","secret",False,False,"libre","").validate()
+
+    @patch("settings._dpapi")
+    def test_profile_encrypted_and_legacy_settings(self, dpapi):
+        original=settings.Config(False,"eu",8765,"sample","secret",True,True,"libre","synthetic-id")
+        plaintext=json.dumps({"account":"sample","password":"secret","patient_id":"synthetic-id"}).encode()
+        dpapi.side_effect=lambda data,decrypt=False: plaintext if decrypt else b"ciphertext"
+        with tempfile.TemporaryDirectory() as td:
+            path=Path(td)/"settings.json"
+            settings.save_config(original,path)
+            self.assertNotIn("synthetic-id",path.read_text())
+            self.assertEqual(settings.load_config(path),original)
+            path.write_text('{"version":1,"demo":true,"region":"eu","port":8765,"auto_start":false}')
+            self.assertEqual(settings.load_config(path).provider,"dexcom")
+
 if __name__=="__main__":
     unittest.main()

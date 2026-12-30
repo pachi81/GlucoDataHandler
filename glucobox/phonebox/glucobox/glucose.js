@@ -34,7 +34,7 @@
     const record=entries[demo?"glucobox.demo":"glucobox.live"], data=record?.data;
     const age=data?.latest?Date.now()-data.latest.timestamp:Infinity;
     const current=data?.schema===1 && data.demo===demo && data.status==="ok" && valid(data.latest) && age>=-60000 && age<=720000;
-    get("heading").textContent=tr("Glycémie","Glucose");
+    get("heading").textContent=tr("Glycémie","Glucose")+(!demo&&data?.provider==="libre"?" · Libre (β)":!demo&&data?.provider==="dexcom"?" · Dexcom":"");
     get("demo").hidden=!demo;
     get("unit").textContent=mmol?"mmol/L":"mg/dL";
     get("value").textContent=current?format(data.latest.mgdl,mmol):"—";
@@ -43,7 +43,8 @@
     if (current) {
       status=tr("Il y a ","Age: ")+Math.max(0,Math.floor(age/60000))+" min";
       if(Number.isFinite(data.delta))status+=" · Δ "+(data.delta>0?"+":"")+format(data.delta,mmol);
-    } else if(data?.status==="error")status=tr("Connexion indisponible","Connection unavailable");
+    } else if(data?.status==="stopped")status=tr("Transmission arrêtée","Transmission stopped");
+    else if(data?.status==="error")status=tr("Connexion indisponible","Connection unavailable");
     else if(record)status=tr("Données anciennes ou invalides","Stale or invalid data");
     get("status").textContent=status;
     get("graph").hidden=!current||opt.showGraph===false;
