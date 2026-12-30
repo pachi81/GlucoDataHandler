@@ -1,0 +1,40 @@
+name: GlucoBox Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [phonebox]
+    paths: ['glucobox/**', '.github/workflows/glucobox-windows.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check Inno Setup
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --version=6.4.3 --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed' }
+          }
+      - name: Test and build
+        run: ./glucobox/packaging/build.ps1
+      - name: Check install, launch, tray and uninstall
+        run: ./glucobox/packaging/smoke.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GlucoBox-Windows-x64
+          path: glucobox/release/*
+          if-no-files-found: error
+          retention-days: 30

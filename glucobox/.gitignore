@@ -3,3 +3,8 @@ __pycache__/
 glucobox-plugin.zip
 .env
 local.properties
+.build-env/
+build/
+dist/
+release/
+*.spec
