@@ -1,2 +1,1 @@
-pystray==0.19.5
-Pillow>=11.3,<13
+# Aucune dependance Python externe pour GlucoBox 0.3.1.

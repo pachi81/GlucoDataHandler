@@ -1,19 +1,19 @@
-# GlucoBox — prototype 0.3.0-alpha
+# GlucoBox — prototype 0.3.1-alpha
 
-**Prototype expérimental, affichage uniquement.** Ne pas utiliser pour calculer des doses ou prendre des décisions médicales. Conserver Dexcom Follow/G7 et leurs alertes. Le connecteur Dexcom, le graphique et l'interface Windows 0.2 ont été testés sur le PC et la tablette du mainteneur. La zone de notification 0.3 et LibreLinkUp ne sont pas encore validés en conditions réelles.
+**Prototype expérimental, affichage uniquement.** Ne pas utiliser pour calculer des doses ou prendre des décisions médicales. Conserver Dexcom Follow/G7 et leurs alertes. Le connecteur Dexcom, le graphique et l'interface Windows 0.2 ont été testés sur le PC et la tablette du mainteneur. La zone de notification native 0.3.1 et LibreLinkUp ne sont pas encore validés en conditions réelles.
 
 
-## Interface Windows (version 0.3)
+## Interface Windows (version 0.3.1)
 
 1. Arrêter l'ancien programme compagnon (fermer la version 0.2, ou Ctrl+C en mode console). Ne pas lancer deux connecteurs simultanément.
 2. Extraire l'archive dans un dossier **local et stable**, par exemple `C:\GlucoBox` (éviter un dossier synchronisé ou temporaire).
-3. Installer une fois les dépendances de la zone de notification en double-cliquant sur `Installer-dependances.cmd` (Python 3.10+ avec Tkinter nécessaire), puis double-cliquer sur `Lancer-GlucoBox.cmd`. En PowerShell : `py -3 -m pip install -r requirements.txt`, puis `py -3 gui.py`.
+3. Double-cliquer sur `Lancer-GlucoBox.cmd` (Python 3.10+ avec Tkinter nécessaire). La zone de notification utilise directement Windows, sans dépendance Python externe.
 4. Le widget déjà installé fonctionne avec la nouvelle interface. Importer le nouveau `glucobox-plugin.zip` uniquement si souhaité pour afficher le nom du fournisseur à côté de la glycémie. Le protocole est compatible.
 5. Pour le test, choisir Démo et le port local 8765, puis « Enregistrer et démarrer ». Dans PhoneBox, sélectionner *Synthetic demo*.
 6. Ensuite choisir Dexcom Share dans GlucoBox, région eu (hors US/JP), saisir le compte propriétaire et son mot de passe, et choisir *Live* dans PhoneBox.
 7. Cocher « Mémoriser les identifiants » si souhaité. Le chiffrement Windows DPAPI est lié à l'utilisateur courant ; un programme exécuté avec le même compte Windows peut aussi déchiffrer les identifiants. Aucun identifiant n’est écrit en clair ni placé dans la commande de démarrage.
 8. Pour démarrer à l'ouverture de session, cocher l'option et enregistrer. L’entrée `GlucoBox` est ajoutée dans `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. Elle lance l'interface réduite avec les paramètres mémorisés. Décocher puis enregistrer pour retirer cette entrée. Les options restent désactivées tant que la transmission est active : cliquer sur Arrêter avant de modifier.
-9. Réduire ou fermer la fenêtre avec la croix : GlucoBox se range dans la zone de notification Windows, avec l'icône GDH. Clic sur l'icône pour rouvrir ; clic droit → Quitter pour arrêter réellement. Si le tray ne fonctionne pas, la fenêtre reste accessible et la fermeture conserve le comportement précédent. Le worker tente d'effacer la mesure lors d'un arrêt normal ; en cas d'arrêt forcé le TTL limite la durée du dernier push.
+9. Réduire ou fermer la fenêtre avec la croix : GlucoBox se range dans la zone de notification Windows, avec l'icône GDH. Clic sur l'icône pour rouvrir ; clic droit → Quitter pour arrêter réellement. Si le tray ne fonctionne pas, la fenêtre reste accessible et la croix ne quitte jamais le programme. Le worker tente d'effacer la mesure lors d'un arrêt normal ; en cas d'arrêt forcé le TTL limite la durée du dernier push.
 
 Les paramètres sont stockés sous `%LOCALAPPDATA%\GlucoBox\settings.json`. Décocher la mémorisation puis enregistrer en mode live pour supprimer les identifiants protégés. En mode démo aucun identifiant n'est envoyé à Dexcom, même si des identifiants restent mémorisés pour un retour au mode réel. GlucoBox n'écrit pas de journal contenant les glycémies ou identifiants. PhoneBox peut cependant conserver les valeurs poussées.
 

@@ -16,7 +16,7 @@ from bridge import SourceError
 from libre import LibreLinkUp
 from tray import Tray, ICON_PATH
 
-VERSION = "0.3.0-alpha"
+VERSION = "0.3.1-alpha"
 
 
 class Instance:
@@ -53,6 +53,8 @@ class Window:
         self.closing = False
         self.config_error = False
         self.tray_ready = False
+        self.hide_pending = False
+        self.tray_failed = False
         self.hidden = False
         self.discovering = False
         self.patients = {}
@@ -274,10 +276,7 @@ class Window:
         self.worker.start()
         self.update_fields()
         if automatic:
-            if self.tray_ready:
-                self.hide()
-            else:
-                self.root.iconify()
+            self.hide()
 
     def stop(self):
         if self.worker is not None and self.worker.is_alive():
@@ -294,14 +293,15 @@ class Window:
                 kind, detail = self.events.get_nowait()
                 if kind=="tray_ready":
                     self.tray_ready=True
-                    if self.root.state()=="iconic":
+                    self.tray_failed=False
+                    if self.hide_pending or self.root.state()=="iconic":
                         self.hide()
                 elif kind=="tray_error":
                     self.tray_ready=False
-                    if self.hidden:
+                    self.tray_failed=True
+                    if self.hidden or self.root.state()=="iconic":
                         self.show()
-                    self.status.set("Zone de notification indisponible")
-                    self.detail.set("Installez les dépendances pystray et Pillow. La fenêtre reste accessible.")
+                    self.detail.set("Zone de notification Windows indisponible : GlucoBox reste ouvert pour éviter un arrêt accidentel.")
                 elif kind=="tray_open":
                     self.show()
                 elif kind=="tray_quit":
@@ -358,27 +358,42 @@ class Window:
         }.get(code,"Source LibreLinkUp indisponible. Vérifiez la connexion et les identifiants.")
 
     def show(self):
+        self.hide_pending=False
         self.hidden=False
         self.root.deiconify()
         self.root.lift()
         self.root.focus_force()
 
     def hide(self):
-        if self.tray_ready and not self.closing:
+        if self.closing:
+            return
+        if self.tray_ready:
+            self.hide_pending=False
             self.hidden=True
             self.root.withdraw()
         else:
-            self.root.iconify()
+            # Do not terminate or hide an app with no recoverable tray icon.
+            self.hide_pending=True
+            if self.tray_failed:
+                self.detail.set("Zone de notification indisponible : GlucoBox reste ouvert.")
 
     def on_minimize(self,event):
-        if event.widget is self.root and self.tray_ready and not self.closing:
-            self.root.after_idle(lambda: self.hide() if self.root.state()=="iconic" else None)
+        if event.widget is self.root and not self.closing:
+            self.root.after_idle(self.finish_minimize)
+
+    def finish_minimize(self):
+        if self.root.state()=="iconic" and not self.closing:
+            if self.tray_ready:
+                self.hide()
+            elif self.tray_failed:
+                self.show()
+            else:
+                self.hide_pending=True
 
     def close(self):
-        if self.tray_ready and not self.closing:
+        # The window close button NEVER stops the worker.
+        if not self.closing:
             self.hide()
-        else:
-            self.quit()
 
     def destroy(self):
         self.tray.stop()
