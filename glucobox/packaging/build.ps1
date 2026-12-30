@@ -13,6 +13,8 @@ node tests/test_widget.js
 Confirm-ExitCode
 python build.py
 Confirm-ExitCode
+python packaging/check_plugin.py
+Confirm-ExitCode
 python -m venv .build-env
 Confirm-ExitCode
 $py = '.\.build-env\Scripts\python.exe'
