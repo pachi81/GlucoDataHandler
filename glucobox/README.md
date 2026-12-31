@@ -108,6 +108,8 @@ Documentation PhoneBox : [Plugins API 1](https://github.com/ersinkoc/phonebox/bl
 
 ## Signature et diffusion
 
+[Code signing policy (proposée)](SIGNING.md) · [Confidentialité / Privacy](PRIVACY.md)
+
 Mikael57fr est le mainteneur du projet et l'éditeur indiqué dans les métadonnées Windows. Ces métadonnées ne constituent pas une signature Authenticode.
 
 L'installateur reste non signé jusqu'à l'obtention d'un certificat reconnu par Windows. Une piste à étudier est [SignPath Foundation](https://signpath.org/), un programme de signature pour projets open source soumis à acceptation. Une autre solution consiste à obtenir un certificat de signature de code après validation d'identité auprès d'une autorité de certification. Un certificat auto-signé n'est pas approprié pour la diffusion au public.

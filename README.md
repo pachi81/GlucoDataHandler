@@ -3,6 +3,8 @@
 **Created and maintained by [Mikael57fr](https://github.com/Mikael57fr)**. A Windows companion and PhoneBox glucose widget based on GlucoDataHandler by Michael Pach (MIT).
 
 - [Documentation et installation / project documentation](glucobox/README.md)
+- [Code signing policy (proposed)](glucobox/SIGNING.md) · [Privacy](glucobox/PRIVACY.md)
+- [Releases](https://github.com/Mikael57fr/phonebox-glucobox/releases)
 - [Windows builds](https://github.com/Mikael57fr/phonebox-glucobox/actions)
 
 The original GlucoDataHandler documentation and credits are preserved below.
