@@ -16,7 +16,7 @@ from bridge import SourceError
 from libre import LibreLinkUp
 from tray import Tray, ICON_PATH
 
-VERSION = "0.3.1-alpha"
+VERSION = "0.3.2-alpha"
 
 
 class Instance:
@@ -66,7 +66,7 @@ class Window:
             config = Config()
             auto_enabled = False
             self.config_error = True
-        root.title("GlucoBox — " + VERSION)
+        root.title("GlucoBox — " + VERSION + " · Mikael57fr")
         root.minsize(475, 390)
         root.geometry("550x485")
         try:
@@ -111,7 +111,7 @@ class Window:
         page.pack(fill="both", expand=True)
         page.columnconfigure(1, weight=1)
         ttk.Label(page, text="GlucoBox", font=("Segoe UI", 22, "bold")).grid(row=0,column=0,columnspan=3,sticky="w")
-        ttk.Label(page, text="Affichage complémentaire • conservez les applications officielles",
+        ttk.Label(page, text="Par Mikael57fr • affichage complémentaire (conservez les applications officielles)",
                   wraplength=480).grid(row=1,column=0,columnspan=3,sticky="w",pady=(0,12))
         ttk.Label(page, text="Source").grid(row=2,column=0,sticky="w",pady=4)
         mode_frame = ttk.Frame(page)

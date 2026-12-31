@@ -1,8 +1,12 @@
 [Setup]
 AppId=GlucoBoxDesktop
 AppName=GlucoBox
-AppVersion=0.4.1-alpha
-AppPublisher=GlucoBox contributors
+AppVersion=0.4.2-alpha
+AppPublisher=Mikael57fr
+VersionInfoCompany=Mikael57fr
+VersionInfoDescription=GlucoBox Windows Setup
+VersionInfoVersion=0.4.2.0
+VersionInfoProductName=GlucoBox
 AppPublisherURL=https://github.com/Mikael57fr/phonebox-glucobox/tree/phonebox/glucobox
 DefaultDirName={localappdata}\Programs\GlucoBox
 PrivilegesRequired=lowest

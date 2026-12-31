@@ -23,7 +23,7 @@ Confirm-ExitCode
 New-Item -ItemType Directory -Force build, release | Out-Null
 & $py -c "from tray import ICON_PATH,ico_bytes; from pathlib import Path; Path('build/glucobox.ico').write_bytes(ico_bytes(ICON_PATH.read_bytes()))"
 Confirm-ExitCode
-& $py -m PyInstaller --clean --noconfirm --onedir --windowed --name GlucoBox --icon build/glucobox.ico --add-data 'phonebox/glucobox/icon.png:phonebox/glucobox' gui.py
+& $py -m PyInstaller --clean --noconfirm --onedir --windowed --name GlucoBox --version-file packaging/version_info.txt --icon build/glucobox.ico --add-data 'phonebox/glucobox/icon.png:phonebox/glucobox' gui.py
 Confirm-ExitCode
 & $iscc 'packaging\setup.iss'
 Confirm-ExitCode

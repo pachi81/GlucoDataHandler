@@ -16,7 +16,8 @@ with ZipFile(root / "glucobox-plugin.zip") as archive:
     for name in files:
         assert archive.read(name) == (root / "phonebox" / name).read_bytes()
     manifest = json.loads(archive.read("glucobox/plugin.json"))
-    assert manifest["id"] == "glucobox" and manifest["version"] == "0.4.1-alpha"
+    assert manifest["id"] == "glucobox" and manifest["version"] == "0.4.2-alpha"
+    assert manifest["author"].startswith("Mikael57fr")
     assert manifest["reads"] == {"push": ["glucobox.live", "glucobox.demo"], "state": []}
     assert manifest["widgets"][0]["id"] == "glucose"
     for locale in ("en", "fr"):

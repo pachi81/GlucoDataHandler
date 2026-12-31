@@ -7,6 +7,8 @@ function Invoke-SetupCheck($path,$options) {
     if ($p.ExitCode -ne 0) { throw "Setup failed ($($p.ExitCode))" }
 }
 Invoke-SetupCheck '.\release\GlucoBox-Setup.exe' "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$dir`""
+if ((Get-Item "$dir\GlucoBox.exe").VersionInfo.CompanyName -ne 'Mikael57fr') { throw 'Application publisher metadata missing' }
+if ((Get-Item '.\release\GlucoBox-Setup.exe').VersionInfo.CompanyName -ne 'Mikael57fr') { throw 'Setup publisher metadata missing' }
 if ((Get-FileHash "$dir\PhoneBox\glucobox-plugin.zip").Hash -ne (Get-FileHash 'glucobox-plugin.zip').Hash) { throw 'Plugin mismatch' }
 $app = Start-Process "$dir\GlucoBox.exe" -PassThru
 try {
