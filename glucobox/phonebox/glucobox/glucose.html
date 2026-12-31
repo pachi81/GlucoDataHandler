@@ -1,0 +1,22 @@
+<div id="widget" class="gluco" data-layout="standard" data-state="empty">
+  <header class="top">
+    <span id="heading">Glycémie</span>
+    <span id="provider" hidden></span>
+    <span id="demo" hidden>DEMO</span>
+  </header>
+  <div class="summary">
+    <div class="reading">
+      <strong id="value">—</strong><span id="arrow" aria-hidden="true"></span>
+      <span id="unit">mg/dL</span>
+    </div>
+    <div class="meta">
+      <span id="range" hidden></span><span id="delta" hidden></span>
+    </div>
+    <div id="status" role="status" aria-live="polite">En attente</div>
+  </div>
+  <section id="chartPanel" class="chart-panel" hidden>
+    <div class="chart-header"><span id="duration"></span><span id="coverage" hidden></span></div>
+    <div id="plot" class="plot"><canvas id="graph" role="img" aria-label="Historique glycémique"></canvas></div>
+    <div id="graphEmpty" hidden></div>
+  </section>
+</div>

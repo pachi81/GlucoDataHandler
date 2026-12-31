@@ -1,0 +1,76 @@
+name: GlucoBox Windows
+on:
+  workflow_dispatch:
+    inputs:
+      publish_prerelease:
+        description: Publish tested 0.4.2-alpha as a GitHub prerelease
+        type: boolean
+        default: false
+  push:
+    branches: [phonebox]
+    paths: ['glucobox/**', '.github/workflows/glucobox-windows.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check Inno Setup
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --version=6.4.3 --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed' }
+          }
+      - name: Test and build
+        run: ./glucobox/packaging/build.ps1
+      - name: Check install, launch, tray and uninstall
+        run: ./glucobox/packaging/smoke.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GlucoBox-Windows-x64
+          path: glucobox/release/*
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    needs: package
+    if: github.repository == 'Mikael57fr/phonebox-glucobox' && github.ref == 'refs/heads/phonebox' && ((github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-prerelease]')) || (github.event_name == 'workflow_dispatch' && inputs.publish_prerelease))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: GlucoBox-Windows-x64
+          path: release
+      - name: Verify and publish prerelease
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd release
+          tr -d '\r' < SHA256SUMS.txt | sha256sum --check -
+          python3 -c 'import json,zipfile; z=zipfile.ZipFile("glucobox-plugin.zip"); assert json.loads(z.read("glucobox/plugin.json"))["version"] == "0.4.2-alpha"'
+          cat > notes.md <<'NOTES'
+          GlucoBox for PhoneBox — created and maintained by **Mikael57fr**, based on GlucoDataHandler by Michael Pach (MIT).
+
+          First public prerelease. Windows x64 installer with Python included, native notification-area integration, and the PhoneBox glucose widget. Dexcom was tested by the maintainer; FreeStyle Libre / LibreLinkUp remains experimental and requires real-world testing.
+
+          **Installation:** run GlucoBox-Setup.exe, then import the included glucobox-plugin.zip in PhoneBox. The Windows application and installer are not Authenticode-signed yet. SHA256SUMS.txt contains integrity hashes. This is supplementary display software only; keep the official CGM applications and alerts for medical decisions.
+
+          [Documentation / Documentation française](https://github.com/Mikael57fr/phonebox-glucobox/tree/phonebox/glucobox)
+          NOTES
+          gh release create v0.4.2-alpha GlucoBox-Setup.exe glucobox-plugin.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "GlucoBox 0.4.2-alpha — by Mikael57fr" --prerelease --latest=false --notes-file notes.md

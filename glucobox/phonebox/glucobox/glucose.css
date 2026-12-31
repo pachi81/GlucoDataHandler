@@ -1,0 +1,72 @@
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:system-ui,-apple-system,sans-serif;overflow:hidden}
+.gluco{
+ --bg:#141a26;--fg:#e8edf5;--muted:#aab8ca;--accent:#70d6b1;--reading:var(--accent);--scale:1;
+ width:100%;height:100%;display:flex;flex-direction:column;gap:6px;padding:10px 12px;
+ overflow:hidden;background:var(--bg);color:var(--fg);border-radius:12px;
+ font-size:clamp(10px,calc(4vw * var(--scale)),15px)
+}
+.top{display:flex;align-items:center;gap:8px;min-width:0;line-height:1.15;flex-shrink:0;color:var(--muted)}
+#heading{font-weight:650;color:var(--fg)}
+#provider{margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.83em}
+#demo{margin-left:auto;color:var(--fg);font-size:.77em;font-weight:800;border:1px solid currentColor;border-radius:4px;padding:2px 4px;white-space:nowrap}
+.summary{display:flex;flex-direction:column;gap:4px;min-width:0;flex-shrink:0}
+.reading{display:flex;align-items:baseline;gap:7px;line-height:1;white-space:nowrap;color:var(--reading)}
+#value{font-size:clamp(22px,calc(min(16vw,24vh) * var(--scale)),78px);font-weight:730;font-variant-numeric:tabular-nums;letter-spacing:-.055em}
+#arrow{font-size:clamp(13px,calc(min(9vw,13vh) * var(--scale)),40px);font-weight:600;letter-spacing:-.09em}
+#unit{font-size:clamp(9px,calc(3.8vw * var(--scale)),16px);color:var(--muted);font-weight:500;letter-spacing:0}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.86em;line-height:1.2}
+.meta:empty{display:none}
+#range{font-weight:650;color:var(--reading)}
+#delta{font-variant-numeric:tabular-nums;color:var(--muted)}
+#status{color:var(--muted);font-size:.86em;line-height:1.18;overflow-wrap:anywhere}
+[data-state="empty"]{--reading:var(--fg)}
+[data-state="empty"] #status{color:var(--fg);font-weight:600}
+.chart-panel{flex:1;min-height:0;display:flex;flex-direction:column;gap:3px;margin-top:3px}
+.chart-header{display:flex;align-items:baseline;justify-content:space-between;gap:4px;color:var(--muted);font-size:.78em;line-height:1.15}
+#duration{white-space:nowrap}
+#coverage{text-align:right;font-size:.95em}
+.plot{flex:1;min-height:0;position:relative}
+#graph{position:absolute;inset:0;width:100%;height:100%;display:block}
+#graphEmpty{color:var(--muted);font-size:.83em;margin:auto;text-align:center}
+[data-layout="compact"]{justify-content:center;gap:5px;padding:8px}
+[data-layout="compact"] #value{font-size:clamp(20px,calc(min(20vw,30vh) * var(--scale)),72px)}
+[data-layout="compact"] .summary{gap:3px}
+[data-layout="compact"] .chart-panel{display:none}
+[data-layout="extended"]{gap:9px;padding:14px 16px}
+[data-layout="extended"] .summary{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:end;column-gap:12px;row-gap:5px}
+[data-layout="extended"] .reading{grid-row:1 / 3;align-self:center}
+[data-layout="extended"] .meta{justify-content:flex-end;align-self:end}
+[data-layout="extended"] #status{text-align:right;align-self:start}
+[data-layout="extended"] #value{font-size:clamp(28px,calc(min(13vw,22vh) * var(--scale)),105px)}
+@media(max-width:185px){.gluco{padding:7px;gap:4px}.reading{gap:4px}.top{gap:4px}#value{letter-spacing:-.035em}.meta{gap:4px}}
+@media(max-height:125px){.gluco{padding:6px 8px;gap:3px}.summary{gap:2px}.meta{font-size:.8em}#status{font-size:.8em}}
+[hidden]{display:none!important}
+
+/* Tall, narrow cards have room for a graph; size the reading to the card width. */
+@media(min-height:145px) and (max-width:359px){
+  [data-layout="standard"][data-graph="on"] #value{
+    font-size:clamp(22px,calc(min(21vw * var(--scale),25vw,25vh)),78px)
+  }
+  [data-layout="standard"][data-graph="on"] #arrow{
+    font-size:clamp(13px,calc(min(9vw * var(--scale),11vw,12vh)),34px)
+  }
+}
+/* With no chart, make use of the whole card instead of centering a small block. */
+@media(min-height:145px){
+  [data-graph="off"]{justify-content:flex-start}
+  [data-graph="off"] .summary{
+    flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px
+  }
+  [data-graph="off"] .reading{
+    flex:1;min-height:0;display:grid;grid-template-columns:max-content max-content;
+    align-content:center;align-items:baseline;justify-content:center;row-gap:5px;column-gap:5px
+  }
+  [data-graph="off"] #value{font-size:clamp(22px,calc(min(29vw * var(--scale),31vw,35vh)),128px)}
+  [data-graph="off"] #arrow{font-size:clamp(14px,calc(min(12vw * var(--scale),14vw,17vh)),52px)}
+  [data-graph="off"] #unit{grid-column:1/-1;text-align:center;font-size:clamp(10px,calc(4.5vw * var(--scale)),18px)}
+  [data-graph="off"] .meta{justify-content:center;text-align:center}
+  [data-graph="off"] #status{text-align:center}
+  [data-graph="off"] #arrow[hidden]{display:none!important}
+  [data-graph="off"] .reading:has(#arrow[hidden]){grid-template-columns:max-content}
+}

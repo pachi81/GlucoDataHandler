@@ -1,0 +1,1 @@
+# Aucune dependance Python externe pour GlucoBox 0.3.1.
