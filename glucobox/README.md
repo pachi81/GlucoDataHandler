@@ -9,7 +9,7 @@ Adapté de GlucoDataHandler de Michael Pach (licence MIT). Mikael57fr est à l�
 
 ## Installation Windows x64
 
-1. Dans [GitHub Actions](https://github.com/Mikael57fr/phonebox-glucobox/actions), ouvrir la dernière exécution réussie de **GlucoBox Windows** sur la branche `phonebox`. Télécharger et extraire l’archive **GlucoBox-Windows-x64**. Ces artefacts de test sont conservés 30 jours au maximum et nécessitent une connexion GitHub.
+1. Télécharger `GlucoBox-Setup.exe`, `glucobox-plugin.zip` et les empreintes depuis [GitHub Releases](https://github.com/Mikael57fr/phonebox-glucobox/releases) lorsqu’une préversion est disponible. Les builds de test sont également accessibles dans [GitHub Actions](https://github.com/Mikael57fr/phonebox-glucobox/actions) sous **GlucoBox-Windows-x64** (30 jours de conservation, connexion GitHub nécessaire).
 2. Pour une mise à jour, quitter le compagnon via son icône près de l’horloge. Lancer `GlucoBox-Setup.exe`. Le paquet inclut Python et s’installe pour l’utilisateur courant. Le programme et l’installateur sont non signés. Les empreintes SHA-256 sont fournies dans `SHA256SUMS.txt`.
 3. Sur une première installation, importer `glucobox-plugin.zip` depuis les paramètres Plugins de PhoneBox, vérifier les autorisations et activer le plugin. Le dossier du ZIP est proposé en fin d’installation et accessible via le menu Démarrer → GlucoBox → Plugin PhoneBox. Si le widget 0.4.1 est déjà présent, l’importer à nouveau pour mettre à jour les crédits, ou le conserver : le protocole reste compatible.
 4. Démarrer GlucoBox, choisir la source et le port puis cliquer sur Enregistrer et démarrer. Dans PhoneBox, ajouter le widget Glycémie et faire correspondre la source réelle ou fictive.

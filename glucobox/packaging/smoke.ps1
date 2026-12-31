@@ -8,7 +8,11 @@ function Invoke-SetupCheck($path,$options) {
 }
 Invoke-SetupCheck '.\release\GlucoBox-Setup.exe' "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$dir`""
 if ((Get-Item "$dir\GlucoBox.exe").VersionInfo.CompanyName -ne 'Mikael57fr') { throw 'Application publisher metadata missing' }
-if ((Get-Item '.\release\GlucoBox-Setup.exe').VersionInfo.CompanyName -ne 'Mikael57fr') { throw 'Setup publisher metadata missing' }
+$setupCompany = [string](Get-Item '.\release\GlucoBox-Setup.exe').VersionInfo.CompanyName
+# Inno Setup may pad PE version-resource strings. Ignore padding only.
+$setupCompany = $setupCompany.Trim([char[]]@([char]0, [char]32))
+Write-Host "Setup publisher: '$setupCompany'"
+if ($setupCompany -ne 'Mikael57fr') { throw "Setup publisher metadata mismatch: '$setupCompany'" }
 if ((Get-FileHash "$dir\PhoneBox\glucobox-plugin.zip").Hash -ne (Get-FileHash 'glucobox-plugin.zip').Hash) { throw 'Plugin mismatch' }
 $app = Start-Process "$dir\GlucoBox.exe" -PassThru
 try {
